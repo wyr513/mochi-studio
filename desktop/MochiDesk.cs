@@ -399,6 +399,7 @@ namespace MochiDesk
 
             todos = new TodoStore(Path.Combine(storeDir, "todos.json"));
             habitsStore = new HabitStore(Path.Combine(storeDir, "habits.json"));
+            Ai.Init(storeDir);
             todoTimer = new Timer();
             todoTimer.Interval = 1000;
             todoTimer.Tick += OnTodoTick;
@@ -765,7 +766,7 @@ namespace MochiDesk
                 return;
             }
             if (hoverStart == DateTime.MinValue) hoverStart = DateTime.UtcNow;
-            if ((DateTime.UtcNow - hoverStart).TotalMilliseconds >= 2000)
+            if ((DateTime.UtcNow - hoverStart).TotalMilliseconds >= 1000)
             {
                 hoverStart = DateTime.MinValue;
                 OpenTodo();
