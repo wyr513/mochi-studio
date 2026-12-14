@@ -177,14 +177,33 @@ namespace MochiDesk
                 DateTime? due = it.DueUtc();
                 if (due != null && due.Value <= utcNow)
                 {
-                    it.Reminded = true;
-                    it.Due = "";
-                    it.Remain = 0;
+                    if (it.RepeatMin > 0)
+                    {
+                        it.Reminded = false;
+                        it.Due = utcNow.AddMinutes(it.RepeatMin).ToString("o");
+                        it.Remain = 0;
+                    }
+                    else
+                    {
+                        it.Reminded = true;
+                        it.Due = "";
+                        it.Remain = 0;
+                    }
                     Save();
                     return it;
                 }
             }
             return null;
+        }
+
+        public void MoveTo(string id, int index)
+        {
+            TodoItem it = Find(id);
+            if (it == null) return;
+            Items.Remove(it);
+            if (index < 0) index = 0;
+            if (index > Items.Count) index = Items.Count;
+            Items.Insert(index, it);
         }
 
         public int Remaining()
@@ -210,6 +229,11 @@ namespace MochiDesk
         readonly Dictionary<string, Label> timeLabels = new Dictionary<string, Label>();
         readonly Dictionary<string, Label> habitLabels = new Dictionary<string, Label>();
         public HabitStore Habits;
+        Panel dragRow;
+        TodoItem dragItem;
+        bool dragActive;
+        int grabOffset, todoBaseY, todoRowH;
+        int dropIndex = -1;
         public Action OnTalk;
         public Action OnChanged;
 
@@ -298,7 +322,7 @@ namespace MochiDesk
             Controls.Add(title);
 
             var sub = new Label();
-            sub.Text = "把鼠标放在小精灵身上 2 秒可以打开";
+            sub.Text = "把鼠标放在小精灵身上 1 秒可以打开";
             sub.Font = new Font("Microsoft YaHei UI", 8f);
             sub.ForeColor = Color.FromArgb(150, 156, 168);
             sub.AutoSize = true;
@@ -485,6 +509,7 @@ namespace MochiDesk
         public void Reload()
         {
             if (listPanel == null) return;
+            int keepScroll = -listPanel.AutoScrollPosition.Y;
             listPanel.SuspendLayout();
             var old = new List<Control>();
             foreach (Control c in listPanel.Controls) old.Add(c);
@@ -493,7 +518,7 @@ namespace MochiDesk
             timeLabels.Clear();
 
             habitLabels.Clear();
-            int rowH = P(44);
+            int rowH = P(58);
             int y = 0;
             if (Habits != null)
             {
@@ -501,9 +526,11 @@ namespace MochiDesk
                 {
                     Panel hr = BuildHabitRow(h, y);
                     listPanel.Controls.Add(hr);
-                    y += P(40);
+                    y += P(52);
                 }
             }
+            todoBaseY = y;
+            todoRowH = rowH;
             foreach (TodoItem it in store.Items)
             {
                 Panel row = BuildRow(it, y);
@@ -522,33 +549,39 @@ namespace MochiDesk
             }
 
             listPanel.ResumeLayout();
+            listPanel.AutoScrollPosition = new Point(0, Math.Max(0, keepScroll));
             footer.Text = "共 " + store.Items.Count + " 项 · 未完成 " + store.Remaining() + " 项";
             UpdateTimes();
         }
 
         Panel BuildHabitRow(Habit h, int top)
         {
-            var row = new Panel();
-            row.BackColor = Color.FromArgb(250, 251, 253);
+            var row = new RoundedPanel();
+            row.Radius = P(14);
+            row.Fill = Color.FromArgb(239, 243, 253);
+            row.Border = Color.Transparent;
             row.Location = new Point(0, top);
-            row.Size = new Size(listPanel.ClientSize.Width - P(4), P(38));
+            row.Size = new Size(listPanel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - P(8), P(46));
+            Ui.DoubleBuffer(row);
 
             var name = new Label();
             name.Text = (h.Id == "water" ? "💧 " : "🪑 ") + h.Label;
             name.Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold);
-            name.ForeColor = Color.FromArgb(70, 78, 92);
+            name.ForeColor = Color.FromArgb(62, 72, 96);
             name.AutoSize = false;
-            name.Size = new Size(P(92), P(20));
-            name.Location = new Point(P(8), P(9));
+            name.Size = new Size(P(84), P(20));
+            name.Location = new Point(P(14), P(13));
+            name.BackColor = Color.Transparent;
             row.Controls.Add(name);
 
             var every = new Label();
             every.Text = h.IntervalMin + " 分/次 ▾";
             every.Font = new Font("Microsoft YaHei UI", 8f);
-            every.ForeColor = Color.FromArgb(120, 128, 142);
+            every.ForeColor = Color.FromArgb(108, 118, 140);
             every.AutoSize = false;
             every.Size = new Size(P(74), P(18));
-            every.Location = new Point(P(96), P(10));
+            every.Location = new Point(P(96), P(14));
+            every.BackColor = Color.Transparent;
             every.Cursor = Cursors.Hand;
             var tip = new ToolTip();
             tip.SetToolTip(every, "点这里调整" + h.Label + "间隔（5~60 分钟）");
@@ -564,23 +597,19 @@ namespace MochiDesk
             left.Font = new Font("Consolas", 9f);
             left.ForeColor = Color.FromArgb(83, 103, 232);
             left.TextAlign = ContentAlignment.MiddleRight;
-            left.Size = new Size(P(58), P(20));
-            left.Location = new Point(P(180), P(10));
+            left.Size = new Size(P(54), P(20));
+            left.Location = new Point(P(172), P(14));
+            left.BackColor = Color.Transparent;
             row.Controls.Add(left);
             habitLabels[h.Id] = left;
 
-            var mark = new Button();
+            var mark = new RoundButton();
             mark.Text = "记一次";
+            mark.Pill = false;
+            mark.Size = new Size(P(62), P(28));
+            mark.Location = new Point(P(228), P(9));
             mark.Font = new Font("Microsoft YaHei UI", 8f);
-            mark.Size = new Size(P(64), P(24));
-            mark.Location = new Point(P(242), P(7));
-            mark.FlatStyle = FlatStyle.Flat;
-            mark.FlatAppearance.BorderSize = 1;
-            mark.FlatAppearance.BorderColor = Color.FromArgb(220, 224, 234);
-            mark.BackColor = Color.White;
-            mark.ForeColor = Color.FromArgb(83, 103, 232);
-            mark.Cursor = Cursors.Hand;
-            mark.TabStop = false;
+            mark.GlyphColor = Color.FromArgb(83, 103, 232);
             mark.Click += delegate
             {
                 Habits.Log(h.Id);
@@ -601,18 +630,56 @@ namespace MochiDesk
             return (sec / 60).ToString("00") + ":" + (sec % 60).ToString("00");
         }
 
+        void LayoutSlots(Panel dragged, int target)
+        {
+            var others = new List<Panel>();
+            foreach (Control c in listPanel.Controls)
+            {
+                var p = c as Panel;
+                if (p == null || p == dragged) continue;
+                if (p.Tag is TodoItem) others.Add(p);
+            }
+            others.Sort(delegate(Panel a, Panel b) { return a.Top.CompareTo(b.Top); });
+            int slot = 0;
+            foreach (Panel p in others)
+            {
+                if (slot == target) slot++;
+                p.Top = todoBaseY + slot * todoRowH;
+                slot++;
+            }
+        }
+
+        int DropIndex(Panel dragged)
+        {
+            int center = dragged.Top + dragged.Height / 2;
+            int idx = 0;
+            foreach (Control c in listPanel.Controls)
+            {
+                var p = c as Panel;
+                if (p == null || p == dragged) continue;
+                if (!(p.Tag is TodoItem)) continue;
+                if (p.Top + p.Height / 2 < center) idx++;
+            }
+            return idx;
+        }
+
         Panel BuildRow(TodoItem it, int top)
         {
-            var row = new Panel();
-            row.BackColor = Color.White;
+            var row = new RoundedPanel();
+            row.Radius = P(14);
+            row.Fill = Color.White;
             row.Location = new Point(0, top);
-            row.Size = new Size(listPanel.ClientSize.Width - P(4), P(42));
+            row.Size = new Size(listPanel.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - P(8), P(52));
+            row.Tag = it;
+            row.Border = Color.FromArgb(235, 238, 246);
+            Ui.DoubleBuffer(row);
 
             var check = new CheckBox();
             check.Checked = it.Done;
             check.Size = new Size(P(16), P(16));
-            check.Location = new Point(P(6), P(13));
+            check.Location = new Point(P(12), P(19));
             check.Cursor = Cursors.Hand;
+            check.BackColor = Color.Transparent;
             check.CheckedChanged += delegate
             {
                 store.SetDone(it.Id, check.Checked);
@@ -624,59 +691,52 @@ namespace MochiDesk
             var text = new Label();
             text.Text = it.Text;
             text.AutoEllipsis = true;
-            text.Size = new Size(P(136), P(20));
-            text.Location = new Point(P(28), P(11));
+            text.Size = new Size(P(116), P(22));
+            text.Location = new Point(P(36), P(16));
             text.ForeColor = it.Done ? Color.FromArgb(165, 171, 184) : Color.FromArgb(48, 54, 66);
+            text.BackColor = Color.Transparent;
             if (it.Done) text.Font = new Font(text.Font, FontStyle.Strikeout);
             row.Controls.Add(text);
 
             var time = new Label();
             time.Text = TimeText(it);
-            time.Size = new Size(P(56), P(20));
-            time.Location = new Point(P(166), P(11));
+            time.Size = new Size(P(50), P(20));
+            time.Location = new Point(P(154), P(17));
             time.TextAlign = ContentAlignment.MiddleRight;
             time.ForeColor = TimeColor(it);
             time.Font = new Font("Consolas", 9f);
+            time.BackColor = Color.Transparent;
             row.Controls.Add(time);
             timeLabels[it.Id] = time;
 
             bool running = it.DueUtc() != null && !it.Done;
             bool finished = it.Reminded && !it.Done && !running;
-            var start = new Button();
+
+            var start = new RoundButton();
             start.Text = it.Done ? "–" : (running ? "⏸" : (finished ? "↻" : (it.Minutes > 0 ? "▶" : "–")));
             start.Enabled = it.Minutes > 0 && !it.Done;
-            start.Size = new Size(P(30), P(26));
-            start.Location = new Point(P(228), P(8));
-            start.FlatStyle = FlatStyle.Flat;
-            start.FlatAppearance.BorderSize = 0;
-            start.FlatAppearance.MouseOverBackColor = Color.FromArgb(240, 243, 251);
-            start.BackColor = Color.White;
-            start.ForeColor = running ? Color.FromArgb(233, 143, 166)
-                            : (finished ? Color.FromArgb(190, 150, 90) : Color.FromArgb(83, 103, 232));
+            start.Pill = true;
+            start.Size = new Size(P(32), P(30));
+            start.Location = new Point(P(212), P(11));
             start.Font = new Font("Segoe UI Symbol", 9f);
-            start.Cursor = (it.Minutes > 0 && !it.Done) ? Cursors.Hand : Cursors.Default;
-            start.TabStop = false;
+            start.GlyphColor = running ? Color.FromArgb(233, 143, 166)
+                              : (finished ? Color.FromArgb(190, 150, 90) : Color.FromArgb(83, 103, 232));
             start.Click += delegate
             {
-                if (running) store.Stop(it.Id);
+                if (it.DueUtc() != null) store.Stop(it.Id);
                 else store.Start(it.Id);
                 store.Save();
                 Reload();
             };
             row.Controls.Add(start);
 
-            var del = new Button();
+            var del = new RoundButton();
             del.Text = "✕";
-            del.Size = new Size(P(24), P(26));
-            del.Location = new Point(P(262), P(8));
-            del.FlatStyle = FlatStyle.Flat;
-            del.FlatAppearance.BorderSize = 0;
-            del.FlatAppearance.MouseOverBackColor = Color.FromArgb(253, 238, 241);
-            del.BackColor = Color.White;
-            del.ForeColor = Color.FromArgb(170, 176, 188);
+            del.Pill = true;
+            del.Size = new Size(P(30), P(30));
+            del.Location = new Point(P(250), P(11));
             del.Font = new Font("Segoe UI Symbol", 8.5f);
-            del.Cursor = Cursors.Hand;
-            del.TabStop = false;
+            del.GlyphColor = Color.FromArgb(172, 178, 190);
             del.Click += delegate
             {
                 store.Remove(it.Id);
@@ -685,11 +745,75 @@ namespace MochiDesk
             };
             row.Controls.Add(del);
 
-            var line = new Panel();
-            line.BackColor = Color.FromArgb(243, 245, 249);
-            line.Location = new Point(P(6), P(41));
-            line.Size = new Size(row.Width - P(12), Math.Max(1, P(1)));
-            row.Controls.Add(line);
+            MouseEventHandler onDown = delegate(object s, MouseEventArgs e)
+            {
+                if (e.Button != MouseButtons.Left) return;
+                dragRow = row;
+                dragItem = it;
+                int cy0 = listPanel.PointToClient(Cursor.Position).Y - listPanel.AutoScrollPosition.Y;
+                grabOffset = cy0 - row.Top;
+                dragActive = false;
+                dropIndex = -1;
+                row.Capture = true;
+            };
+            MouseEventHandler onMove = delegate(object s, MouseEventArgs e)
+            {
+                if (dragRow != row) return;
+                int cy = listPanel.PointToClient(Cursor.Position).Y - listPanel.AutoScrollPosition.Y;
+                if (!dragActive)
+                {
+                    if (Math.Abs(cy - (row.Top + grabOffset)) <= P(2)) return;
+                    dragActive = true;
+                    row.Fill = Color.FromArgb(232, 239, 255);
+                    row.Border = Color.FromArgb(150, 172, 255);
+                    row.Invalidate();
+                }
+                int ny = cy - grabOffset;
+                if (ny < 0) ny = 0;
+                row.Top = ny;
+                int n = store.Items.Count;
+                if (n > 0)
+                {
+                    int idx = (int)Math.Round((ny + row.Height / 2.0 - todoBaseY - todoRowH / 2.0) / todoRowH);
+                    if (idx < 0) idx = 0;
+                    if (idx > n - 1) idx = n - 1;
+                    if (idx != dropIndex)
+                    {
+                        dropIndex = idx;
+                        LayoutSlots(row, idx);
+                    }
+                }
+            };
+            MouseEventHandler onUp = delegate(object s, MouseEventArgs e)
+            {
+                if (dragRow != row) return;
+                row.Capture = false;
+                bool moved = dragActive;
+                int idx = dropIndex;
+                dragRow = null;
+                dragActive = false;
+                dropIndex = -1;
+                row.Fill = Color.White;
+                row.Border = Color.FromArgb(235, 238, 246);
+                if (moved && idx >= 0)
+                {
+                    store.MoveTo(dragItem.Id, idx);
+                    store.Save();
+                    Reload();
+                }
+                else row.Invalidate();
+            };
+            row.MouseDown += onDown;
+            row.MouseMove += onMove;
+            row.MouseUp += onUp;
+            text.MouseDown += onDown;
+            text.MouseMove += onMove;
+            text.MouseUp += onUp;
+            time.MouseDown += onDown;
+            time.MouseMove += onMove;
+            time.MouseUp += onUp;
+            row.Cursor = Cursors.SizeAll;
+            text.Cursor = Cursors.SizeAll;
 
             return row;
         }
