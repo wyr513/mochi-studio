@@ -87,6 +87,14 @@ footer{border-top:1px solid var(--line);padding:24px 5vw;color:#969ca6;font-size
 .draw-svg{position:absolute;inset:0;touch-action:none;cursor:crosshair}
 .draw-tools{display:flex;gap:8px;align-items:center;margin-top:10px}
 .draw-tools .btn{flex:0 0 auto}
+
+.part-row{display:flex;align-items:center;gap:6px;margin:6px 0}
+.part-row .part-name{width:32px;flex:0 0 auto;font-size:11px;color:var(--muted)}
+.part-row .swatches{display:flex;gap:4px;flex-wrap:wrap}
+.part-row .swatch{width:18px;height:18px;border-radius:50%}
+.part-row .part-reset{display:grid;place-items:center;font-size:10px;color:#8b91a0;background:#f3f4f8;border:1px dashed #d8dbe4;box-shadow:none}
+.part-row .part-reset.selected{box-shadow:0 0 0 2px var(--accent);background:#eef0ff}
+.draw-colors{margin:8px 0 4px}.draw-colors .part-row .swatch{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -129,8 +137,7 @@ footer{border-top:1px solid var(--line);padding:24px 5vw;color:#969ca6;font-size
       <div class="hint">点击角色抚摸 · 按住拖动可以移动它 · 快捷键 空格 / F / P / S</div>
     </section>
     <aside class="panel right-panel"><div class="panel-title">外观设置</div>
-      <div class="setting"><label>身体颜色 <span id="colorLabel">奶油白</span></label><div class="swatches" id="swatches"></div><input type="color" id="customColor" value="#f2dfd2" aria-label="自定义身体颜色"></div>
-      <div class="setting"><label>服饰颜色 <span id="outfitLabel">雾霾蓝</span></label><div class="swatches" id="outfitSwatches"></div><input type="color" id="customOutfit" value="#8fa9dc" aria-label="自定义服饰颜色"></div>
+      <div class="setting"><label><span id="partColorName">身体</span>颜色 <span id="partColorLabel">奶油白</span></label><div class="swatches" id="partSwatches"></div><input type="color" id="partColorInput" value="#f2dfd2" aria-label="自定义部位颜色"></div>
       <div class="setting"><label>角色比例 <span id="scaleLabel">100%</span></label><input type="range" id="scale" min="80" max="115" value="100" style="width:100%;accent-color:#5367e8"></div>
       <div class="setting"><label>体型宽度 <span id="bodyWLabel">100%</span></label><input type="range" id="bodyW" min="82" max="118" value="100" style="width:100%;accent-color:#5367e8"></div>
       <div class="setting"><label>蓬松度 <span id="fluffLabel">100%</span></label><input type="range" id="fluff" min="20" max="200" value="100" style="width:100%;accent-color:#5367e8"><div class="hint">只对「蓬松」体型生效，数值越大轮廓起伏越明显。</div></div>
@@ -438,14 +445,18 @@ function buildPetInner(s,p,opts={}){
   if(b0.fluff) b.amp=.025*clamp((s.fluff??100)/100,.2,2);
   __fitK=clamp((s.fitK??100)/100,.88,1.12);
   const c=s.color||'#f2dfd2', oc=s.outfitColor||'#8fa9dc';
-  const sw=s.style==='playful'?2.25:s.style==='classic'?1.65:1.9, edge=softInk(c), mood=opts.mood||'normal';
+  const pc=(s.partColors&&typeof s.partColors==='object')?s.partColors:{};
+  const col=(k,d)=>(typeof pc[k]==='string'&&pc[k])?pc[k]:d;
+  const cB=col('body',c), cE=col('ears',c), cT=col('tail',c), cI=col('eyes',c), cM=col('mouth',c), cC=col('clothes',oc), cA=col('accessory',oc);
+  const hasCol=k=>typeof pc[k]==='string'&&pc[k].length>0;
+  const sw=s.style==='playful'?2.25:s.style==='classic'?1.65:1.9, edge=softInk(cB), mood=opts.mood||'normal';
   const blush=mood==='happy'?.82:mood==='shy'?.72:mood==='sleeping'?.34:.52, chew=!!opts.chew;
   const cu=(s.custom&&typeof s.custom==='object')?s.custom:{};
   const customG=(cat,fill)=> (cu[cat]&&cu[cat].length)?`<g>${cu[cat].map(d=>`<path d="${d}" fill="${fill}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}</g>`:'';
   const hasC=cat=>!!(cu[cat]&&cu[cat].length);
   const body=hasC('body')?cu.body.join(' '):bodyPath(b), H=b.bottom-b.top, u=1;
   const defs=`<defs>
-    <radialGradient id="${p}-fur" cx="34%" cy="22%" r="82%"><stop offset="0" stop-color="${shift(c,22,8)}"/><stop offset=".48" stop-color="${c}"/><stop offset="1" stop-color="${shift(c,-17,-5)}"/></radialGradient>
+    <radialGradient id="${p}-fur" cx="34%" cy="22%" r="82%"><stop offset="0" stop-color="${shift(cB,22,8)}"/><stop offset=".48" stop-color="${cB}"/><stop offset="1" stop-color="${shift(cB,-17,-5)}"/></radialGradient>
     <radialGradient id="${p}-iris" cx="38%" cy="24%" r="78%"><stop offset="0" stop-color="${shift(c,35,12)}"/><stop offset=".22" stop-color="${shift(c,4,-5)}"/><stop offset=".68" stop-color="${shift(c,-34,-12)}"/><stop offset="1" stop-color="${softInk(c)}"/></radialGradient>
     <radialGradient id="${p}-star"><stop offset="0" stop-color="${shift(oc,36,15)}" stop-opacity=".7"/><stop offset="1" stop-color="${oc}" stop-opacity="0"/></radialGradient>
     <linearGradient id="${p}-outfit" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${shift(oc,20,8)}"/><stop offset=".55" stop-color="${oc}"/><stop offset="1" stop-color="${shift(oc,-23,-8)}"/></linearGradient>
@@ -453,17 +464,24 @@ function buildPetInner(s,p,opts={}){
     <linearGradient id="${p}-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shift(oc,38,20)}"/><stop offset=".55" stop-color="${shift(oc,12,8)}"/><stop offset="1" stop-color="${shift(oc,-20,-5)}"/></linearGradient>
     <radialGradient id="${p}-blush"><stop offset="0" stop-color="${shift(c,-8,22)}" stop-opacity=".68"/><stop offset="1" stop-color="${shift(c,-8,22)}" stop-opacity="0"/></radialGradient>
     <radialGradient id="${p}-shade"><stop offset="0" stop-color="${shift(c,-34)}" stop-opacity=".24"/><stop offset="1" stop-color="${shift(c,-34)}" stop-opacity="0"/></radialGradient>
+    ${hasCol('ears')?`<radialGradient id="${p}-fur-ears" cx="34%" cy="22%" r="82%"><stop offset="0" stop-color="${shift(cE,22,8)}"/><stop offset=".48" stop-color="${cE}"/><stop offset="1" stop-color="${shift(cE,-17,-5)}"/></radialGradient>`:''}
+    ${hasCol('tail')?`<radialGradient id="${p}-fur-tail" cx="34%" cy="22%" r="82%"><stop offset="0" stop-color="${shift(cT,22,8)}"/><stop offset=".48" stop-color="${cT}"/><stop offset="1" stop-color="${shift(cT,-17,-5)}"/></radialGradient>`:''}
+    ${hasCol('eyes')?`<radialGradient id="${p}-iris-eyes" cx="38%" cy="24%" r="78%"><stop offset="0" stop-color="${shift(cI,35,12)}"/><stop offset=".22" stop-color="${shift(cI,4,-5)}"/><stop offset=".68" stop-color="${shift(cI,-34,-12)}"/><stop offset="1" stop-color="${softInk(cI)}"/></radialGradient>`:''}
+    ${hasCol('clothes')?`<linearGradient id="${p}-outfit-clothes" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${shift(cC,20,8)}"/><stop offset=".55" stop-color="${cC}"/><stop offset="1" stop-color="${shift(cC,-23,-8)}"/></linearGradient>`:''}
+    ${hasCol('accessory')?`<linearGradient id="${p}-outfit-acc" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${shift(cA,20,8)}"/><stop offset=".55" stop-color="${cA}"/><stop offset="1" stop-color="${shift(cA,-23,-8)}"/></linearGradient><linearGradient id="${p}-accent-acc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shift(cA,30,10)}"/><stop offset=".55" stop-color="${pinkFor(cA)}"/><stop offset="1" stop-color="${shift(cA,-18,-5)}"/></linearGradient><linearGradient id="${p}-gold-acc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shift(cA,38,20)}"/><stop offset=".55" stop-color="${shift(cA,12,8)}"/><stop offset="1" stop-color="${shift(cA,-20,-5)}"/></linearGradient>`:''}
     <clipPath id="${p}-clip"><path d="${body}"/></clipPath>
   </defs>`;
-  const clothes=hasC('clothes')?{behind:'',front:customG('clothes',`url(#${p}-outfit)`)}:(s.clothes==='none'?{behind:'',front:''}:((CLOTHES[s.clothes]||CLOTHES.none)(b,oc,sw)));
+  const outfitUrl=hasCol('clothes')?`url(#${p}-outfit-clothes)`:`url(#${p}-outfit)`;
+  const accMarkup=accessoriesMarkup(s.accessory||'none',b,sw,hasCol('accessory')?cA:c,hasCol('accessory')?cA:oc,p).replaceAll(`url(#${p}-outfit)`,hasCol('accessory')?`url(#${p}-outfit-acc)`:`url(#${p}-outfit)`).replaceAll(`url(#${p}-accent)`,hasCol('accessory')?`url(#${p}-accent-acc)`:`url(#${p}-accent)`).replaceAll(`url(#${p}-gold)`,hasCol('accessory')?`url(#${p}-gold-acc)`:`url(#${p}-gold)`);
+  const clothes=hasC('clothes')?{behind:'',front:customG('clothes',outfitUrl)}:(s.clothes==='none'?{behind:'',front:''}:((CLOTHES[s.clothes]||CLOTHES.none)(b,cC,sw)));
   const feetY=b.bottom+7, fd=b.footDX+1;
-  const feet=`<g><ellipse cx="${CX-fd}" cy="${feetY}" rx="15" ry="8.5" fill="${shift(c,-5)}" stroke="${edge}" stroke-width="${sw}"/><ellipse cx="${CX+fd}" cy="${feetY}" rx="15" ry="8.5" fill="${shift(c,-5)}" stroke="${edge}" stroke-width="${sw}"/><path d="M${CX-fd-6} ${feetY-2} q5 3 10 0 M${CX+fd-6} ${feetY-2} q5 3 10 0" fill="none" stroke="${shift(c,-28)}" stroke-width="1.4" opacity=".48"/></g>`;
+  const feet=`<g><ellipse cx="${CX-fd}" cy="${feetY}" rx="15" ry="8.5" fill="${shift(cB,-5)}" stroke="${edge}" stroke-width="${sw}"/><ellipse cx="${CX+fd}" cy="${feetY}" rx="15" ry="8.5" fill="${shift(c,-5)}" stroke="${edge}" stroke-width="${sw}"/><path d="M${CX-fd-6} ${feetY-2} q5 3 10 0 M${CX+fd-6} ${feetY-2} q5 3 10 0" fill="none" stroke="${shift(c,-28)}" stroke-width="1.4" opacity=".48"/></g>`;
   return `${defs}
-    <ellipse cx="${CX}" cy="${b.bottom+28}" rx="${b.halfW*.76}" ry="8" fill="${shift(c,-32)}" opacity=".10"/>
+    <ellipse cx="${CX}" cy="${b.bottom+28}" rx="${b.halfW*.76}" ry="8" fill="${shift(cB,-32)}" opacity=".10"/>
     <g id="${p}-float">
       <g transform="translate(${CX} ${b.bottom}) scale(${n1(clamp(s.scale||100,80,115)/100)}) translate(${-CX} ${-b.bottom})">
-      ${hasC('tail')?customG('tail',`url(#${p}-fur)`):around(CX+b.halfW*.6,b.bottom-18,kOf(s.sizeTail),tailMarkup(s.tail||'cat',b,c,sw,p))}
-      ${hasC('ears')?`<g id="EARS">${customG('ears',`url(#${p}-fur)`)}</g>`:around(CX,b.earY+10,kOf(s.sizeEars),earsMarkup(s.ears||'cat',b,c,sw,p))}
+      ${hasC('tail')?customG('tail',hasCol('tail')?`url(#${p}-fur-tail)`:`url(#${p}-fur)`):around(CX+b.halfW*.6,b.bottom-18,kOf(s.sizeTail),tailMarkup(s.tail||'cat',b,cT,sw,p).replaceAll(`url(#${p}-fur)`,hasCol('tail')?`url(#${p}-fur-tail)`:`url(#${p}-fur)`))}
+      ${hasC('ears')?`<g id="EARS">${customG('ears',hasCol('ears')?`url(#${p}-fur-ears)`:`url(#${p}-fur)`)}</g>`:around(CX,b.earY+10,kOf(s.sizeEars),earsMarkup(s.ears||'cat',b,cE,sw,p).replaceAll(`url(#${p}-fur)`,hasCol('ears')?`url(#${p}-fur-ears)`:`url(#${p}-fur)`))}
       ${clothes.behind}
       <path d="${body}" fill="url(#${p}-fur)" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round"/>
       <g clip-path="url(#${p}-clip)">
@@ -473,11 +491,11 @@ function buildPetInner(s,p,opts={}){
       </g>
       <ellipse cx="${CX-b.blushDX}" cy="${b.blushY}" rx="15" ry="8" fill="url(#${p}-blush)" opacity="${blush}"/>
       <ellipse cx="${CX+b.blushDX}" cy="${b.blushY}" rx="15" ry="8" fill="url(#${p}-blush)" opacity="${blush}"/>
-      ${hasC('eyes')?customG('eyes',`url(#${p}-iris)`):around(CX,b.eyeY,kOf(s.sizeEyes),eyesMarkup(s.eyes||'round',b,p,c))}
-      ${hasC('mouth')?customG('mouth',shift(c,-48,-8)):around(CX,b.mouthY,kOf(s.sizeMouth),mouthMarkup(s.mouth||'smile',b,sw,chew,c))}
+      ${hasC('eyes')?customG('eyes',hasCol('eyes')?`url(#${p}-iris-eyes)`:`url(#${p}-iris)`):around(CX,b.eyeY,kOf(s.sizeEyes),eyesMarkup(s.eyes||'round',b,p,cI).replaceAll(`url(#${p}-iris)`,hasCol('eyes')?`url(#${p}-iris-eyes)`:`url(#${p}-iris)`))}
+      ${hasC('mouth')?customG('mouth',shift(cM,-48,-8)):around(CX,b.mouthY,kOf(s.sizeMouth),mouthMarkup(s.mouth||'smile',b,sw,chew,cM))}
       ${feet}
-      ${clothes.front.replaceAll('url(#OUTFIT)',`url(#${p}-outfit)`)}
-      ${hasC('accessory')?customG('accessory',`url(#${p}-outfit)`):around(CX,b.top+8,kOf(s.sizeAcc),accessoriesMarkup(s.accessory||'none',b,sw,c,oc,p))}
+      ${clothes.front.replaceAll('url(#OUTFIT)',outfitUrl)}
+      ${hasC('accessory')?customG('accessory',hasCol('accessory')?`url(#${p}-outfit-acc)`:`url(#${p}-outfit)`):around(CX,b.top+8,kOf(s.sizeAcc),accMarkup)}
       </g>
     </g>`;
 }
@@ -505,7 +523,7 @@ const CATEGORIES=[
 ];
 const COLORS=[['#f2dfd2','奶油白'],['#e9c4d0','樱花粉'],['#c6d5f2','雾霾蓝'],['#d5c9ee','薰衣草'],['#c7dfd2','薄荷绿'],['#d7d9df','月光灰']];
 const OUTFITS=[['#8fa9dc','雾蓝'],['#e6a3b6','樱粉'],['#9cc4a9','薄荷'],['#b8a7e0','丁香'],['#e0b98a','奶咖'],['#6f7890','石墨'],['#f4efe6','米白']];
-const DEFAULTS={body:'round',ears:'cat',eyes:'round',mouth:'smile',clothes:'scarf',accessory:'bow',tail:'cat',color:'#f2dfd2',outfitColor:'#8fa9dc',scale:100,style:'soft',bond:72,custom:{},bodyW:100,fluff:100,sizeEars:100,sizeEyes:100,sizeMouth:100,sizeTail:100,sizeAcc:100,fitK:100};
+const DEFAULTS={body:'round',ears:'cat',eyes:'round',mouth:'smile',clothes:'scarf',accessory:'bow',tail:'cat',color:'#f2dfd2',outfitColor:'#8fa9dc',scale:100,style:'soft',bond:72,custom:{},partColors:{},bodyW:100,fluff:100,sizeEars:100,sizeEyes:100,sizeMouth:100,sizeTail:100,sizeAcc:100,fitK:100};
 
 let state={...DEFAULTS}, activeCat='body', editingId=null, sleeping=false, chewing=false;
 let undoStack=[], histTimer=null, soundOn=true;
@@ -552,6 +570,81 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.p
 ['topCreate','heroCreate','galleryCreate'].forEach(id=>$(id).onclick=()=>{ newCharacter(); go('creator'); });
 $('heroGallery').onclick=()=>go('gallery');
 
+
+/* ---------- 我的作品 ---------- */
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function loadPetForEdit(pet){
+  if(!pet) return;
+  state=Object.assign({}, DEFAULTS, pet.state||{});
+  editingId=pet.id;
+  $('petName').value=pet.name||'Mochi';
+  sleeping=false; chewing=false;
+  $('petSvg').classList.remove('sleep');
+  $('sleepBtn').classList.remove('on');
+  syncControls(); renderPet(); updateMoodUI(); saveDraft();
+  go('creator');
+}
+function renderGallery(){
+  const grid=$('galleryGrid'); if(!grid) return;
+  const pets=getPets();
+  if(!pets.length){
+    grid.innerHTML='<div class="empty">还没有保存的角色。去「开始创作」做一个，然后点右上角「保存角色」，就会出现在这里。</div>';
+    return;
+  }
+  grid.innerHTML=pets.map(function(p){
+    let svg='';
+    try{ svg=petSVG(Object.assign({},DEFAULTS,p.state||{}),'g'+(p.id||''),300); }catch(e){ svg=''; }
+    const when=p.updated?new Date(p.updated).toLocaleString():'';
+    return '<div class="pet-card" data-id="'+escapeHtml(p.id)+'">'
+      + '<div class="pet-thumb" data-open="'+escapeHtml(p.id)+'" title="点击继续编辑">'+svg+'</div>'
+      + '<div class="pet-card-foot"><div><strong>'+escapeHtml(p.name||'未命名角色')+'</strong><small>'+escapeHtml(when)+'</small></div>'
+      + '<div class="card-actions">'
+      + '<button class="icon-btn" data-open="'+escapeHtml(p.id)+'" title="编辑">✎</button>'
+      + '<button class="icon-btn" data-desk="'+escapeHtml(p.id)+'" title="放到桌面">▤</button>'
+      + '<button class="icon-btn" data-json="'+escapeHtml(p.id)+'" title="导出 JSON">⤓</button>'
+      + '<button class="icon-btn" data-del="'+escapeHtml(p.id)+'" title="删除">✕</button>'
+      + '</div></div></div>';
+  }).join('');
+  function find(id){ return (getPets()||[]).find(function(x){ return x.id===id; }); }
+  grid.querySelectorAll('[data-open]').forEach(function(b){ b.onclick=function(){ loadPetForEdit(find(b.dataset.open)); }; });
+  grid.querySelectorAll('[data-desk]').forEach(function(b){ b.onclick=async function(){
+    const pet=find(b.dataset.desk); if(!pet) return;
+    state=Object.assign({}, DEFAULTS, pet.state||{}); editingId=pet.id;
+    $('petName').value=pet.name||'Mochi';
+    syncControls(); renderPet(); saveDraft();
+    await openDeskModal();
+  }; });
+  grid.querySelectorAll('[data-json]').forEach(function(b){ b.onclick=function(){
+    const pet=find(b.dataset.json); if(!pet) return;
+    downloadBlob(new Blob([JSON.stringify({name:pet.name,state:pet.state},null,2)],{type:'application/json'}), (pet.name||'mochi')+'.json');
+    showToast('已导出 JSON');
+  }; });
+  grid.querySelectorAll('[data-del]').forEach(function(b){ b.onclick=function(){
+    const id=b.dataset.del;
+    const pets=getPets().filter(function(x){ return x.id!==id; });
+    setPets(pets); renderGallery();
+    if(editingId===id) editingId=null;
+    showToast('已删除');
+  }; });
+}
+$('importBtn').onclick=function(){ $('importFile').click(); };
+$('importFile').onchange=function(e){
+  const f=e.target.files && e.target.files[0]; if(!f) return;
+  const fr=new FileReader();
+  fr.onload=function(){
+    try{
+      const o=JSON.parse(fr.result);
+      const st=(o && o.state) ? o.state : o;
+      if(!st || typeof st!=='object') throw new Error('bad');
+      const pet={ id:'pet_'+Date.now(), name:(o&&o.name)||'导入的角色', state:Object.assign({},DEFAULTS,st), updated:new Date().toISOString() };
+      const pets=getPets(); pets.unshift(pet); setPets(pets);
+      renderGallery(); showToast('已导入「'+pet.name+'」');
+    }catch(err){ showToast('导入失败：文件格式不对'); }
+    e.target.value='';
+  };
+  fr.readAsText(f,'utf-8');
+};
+
 /* ---------- 部件面板 ---------- */
 function renderCategories(){
   $('categories').innerHTML=CATEGORIES.map(c=>`<button class="category ${activeCat===c.id?'active':''}" data-cat="${c.id}"><span class="cat-ico">${c.icon}</span>${c.name}</button>`).join('');
@@ -569,21 +662,8 @@ function renderAssets(){
     blip(520,.05,'triangle',.03);
   });
   const db=$('drawBtn'); if(db) db.textContent=(state.custom&&state.custom[activeCat]&&state.custom[activeCat].length)?'✎ 编辑自定义（已绘制）':'✎ 自定义绘制';
-}function renderSwatches(){
-  $('swatches').innerHTML=COLORS.map(([c,n])=>`<button class="swatch ${state.color===c?'selected':''}" style="background:${c}" title="${n}" data-color="${c}" aria-label="${n}"></button>`).join('');
-  document.querySelectorAll('#swatches .swatch').forEach(b=>b.onclick=()=>{
-    pushHistory(); state.color=b.dataset.color; renderSwatches(); renderPet(); saveDraft();
-  });
-  $('colorLabel').textContent=((COLORS.find(x=>x[0]===state.color)||['','自定义'])[1]);
-  $('outfitSwatches').innerHTML=OUTFITS.map(([c,n])=>`<button class="swatch ${state.outfitColor===c?'selected':''}" style="background:${c}" title="${n}" data-color="${c}" aria-label="${n}"></button>`).join('');
-  document.querySelectorAll('#outfitSwatches .swatch').forEach(b=>b.onclick=()=>{
-    pushHistory(); state.outfitColor=b.dataset.color; renderSwatches(); renderPet(); saveDraft();
-  });
-  $('outfitLabel').textContent=((OUTFITS.find(x=>x[0]===state.outfitColor)||['','自定义'])[1]);
-}
-function syncControls(){
-  $('customColor').value=state.color;
-  $('customOutfit').value=state.outfitColor;
+  renderPartSwatches();
+}function syncControls(){
   $('scale').value=state.scale;
   $('scaleLabel').textContent=state.scale+'%';
   PART_KEYS.forEach(id=>{ const el=$(id); if(!el) return; el.value=state[id]??100; const lb=$(id+'Label'); if(lb) lb.textContent=(state[id]??100)+'%'; });
@@ -591,7 +671,7 @@ function syncControls(){
   $('styleHint').textContent = state.style==='playful' ? '线条更粗，腮红更明显，动作也更活泼。'
     : state.style==='classic' ? '最克制的线条与平涂，适合做成贴纸。'
     : '线条柔和，腮红与高光都恰到好处。';
-  renderSwatches(); renderCategories(); renderAssets();
+  renderPartSwatches(); renderCategories(); renderAssets();
 }
 function newCharacter(){
   state={...DEFAULTS};
@@ -965,6 +1045,7 @@ const DESK_FRAMES=[
 ];
 const BRIDGE_PORTS=[47821,47822,47823,47824,47825,47826,47827,47828,47829,47830];
 let bridgePort=0, deskBusy=false, deskMode='new', deskPoll=null, pendingPayload=null;
+try{ bridgePort=+localStorage.getItem('mochiBridgePort')||0; }catch{}
 
 function deskFlag(){ try{ return localStorage.getItem('mochiDeskInstalled')==='1'; }catch(e){ return false; } }
 function setDeskFlag(){ try{ localStorage.setItem('mochiDeskInstalled','1'); }catch(e){} }
@@ -1014,7 +1095,7 @@ function triggerProtocol(url){
   }catch(e){}
 }
 async function pingBridge(port,timeout){
-  timeout=timeout||700;
+  timeout=timeout||500;
   const ac=new AbortController();
   const timer=setTimeout(()=>ac.abort(),timeout);
   try{
@@ -1030,14 +1111,13 @@ async function pingBridge(port,timeout){
 }
 async function findBridge(){
   if(bridgePort){
-    const d=await pingBridge(bridgePort,500);
+    const d=await pingBridge(bridgePort,400);
     if(d) return bridgePort;
     bridgePort=0;
   }
-  for(const port of BRIDGE_PORTS){
-    const d=await pingBridge(port);
-    if(d){ bridgePort=port; return port; }
-  }
+  const hits=await Promise.all(BRIDGE_PORTS.map(async p=>((await pingBridge(p,400))?p:0)));
+  const port=hits.find(x=>x)||0;
+  if(port){ bridgePort=port; try{ localStorage.setItem('mochiBridgePort',String(port)); }catch{} return port; }
   return 0;
 }
 async function postToBridge(port,payload,timeout){
@@ -1218,15 +1298,41 @@ function startDeskPoll(ms){
       ticking=false;
     }
   };
-  deskPoll=setInterval(tick,1800);
+  deskPoll=setInterval(tick,900);
   tick();
+}
+async function quickFindBridge(deadline){
+  while(Date.now()<deadline){
+    const hits=await Promise.all(BRIDGE_PORTS.map(async p=>((await pingBridge(p,300))?p:0)));
+    const port=hits.find(x=>x)||0;
+    if(port){ bridgePort=port; try{ localStorage.setItem('mochiBridgePort',String(port)); }catch{} return port; }
+  }
+  return 0;
+}
+async function tryStartThenInstall(){
+  if(deskBusy) return;
+  deskBusy=true;
+  const btn=$('deskExport');
+  if(btn){ btn.disabled=true; btn.textContent='正在尝试启动…'; }
+  try{
+    triggerProtocol('mochi://open');
+    const port=await quickFindBridge(Date.now()+6000);
+    if(port){
+      deskBusy=false;
+      renderDesk('online');
+      return pushCurrent();
+    }
+  }catch(e){}
+  deskBusy=false;
+  if(btn){ btn.disabled=false; btn.textContent=deskLabel(); }
+  return installAndPush();
 }
 function deskPrimary(){
   if(deskBusy) return;
   if(deskMode==='online'||deskMode==='done') return pushCurrent();
   if(deskMode==='installed') return startAndPush();
   if(deskMode==='installing') return;
-  return installAndPush();
+  return tryStartThenInstall();
 }
 $('deskOpen').onclick=openDeskModal;
 $('deskPill').onclick=openDeskModal;
@@ -1242,7 +1348,12 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ stopDeskPoll(); $
 setTimeout(async ()=>{
   const port=await findBridge();
   if(port) renderDesk('online'); else updateDeskPill();
-},1500);
+},200);
+document.addEventListener('visibilitychange',async ()=>{
+  if(document.hidden) return;
+  const port=await findBridge();
+  if(port){ renderDesk('online'); } else if(deskFlag()){ renderDesk('installed'); }
+});
 window.addEventListener('focus',async ()=>{
   if($('deskModal').classList.contains('show')) return;
   const port=await findBridge();
@@ -1251,13 +1362,48 @@ window.addEventListener('focus',async ()=>{
   else updateDeskPill();
 });
 
+
+/* ---------- 部位颜色 ---------- */
+const PART_COLOR_IDS={body:'身体',ears:'耳朵',eyes:'眼睛',mouth:'嘴巴',clothes:'服装',accessory:'配饰',tail:'尾巴'};
+function partColorDefault(k){ return (k==='clothes'||k==='accessory')?state.outfitColor:state.color; }
+function partColor(k){ const pc=(state.partColors&&typeof state.partColors==='object')?state.partColors:{}; return (typeof pc[k]==='string'&&pc[k])?pc[k]:partColorDefault(k); }
+function partSwatchesHtml(k){
+  const cur=(state.partColors&&typeof state.partColors==='object')?state.partColors:{};
+  const list=(k==='clothes'||k==='accessory')?OUTFITS:COLORS;
+  return list.map(function(pair){ const c=pair[0],n=pair[1]; return '<button class="swatch '+(cur[k]===c?'selected':'')+'" style="background:'+c+'" data-part="'+k+'" data-color="'+c+'" title="'+n+'"></button>'; }).join('')
+    + '<button class="swatch part-reset '+(cur[k]?'':'selected')+'" data-part="'+k+'" data-reset="1" title="跟随默认">↺</button>';
+}
+function bindPartSwatches(wrap,after){
+  if(!wrap) return;
+  wrap.querySelectorAll('.swatch').forEach(function(b){
+    b.onclick=function(){
+      pushHistory();
+      state.partColors=Object.assign({}, state.partColors||{});
+      if(b.dataset.reset) delete state.partColors[b.dataset.part];
+      else state.partColors[b.dataset.part]=b.dataset.color;
+      if(!Object.keys(state.partColors).length) state.partColors={};
+      if(after) after();
+      renderPet(); renderPartSwatches(); saveDraft();
+    };
+  });
+}
+function renderPartSwatches(){
+  const wrap=$('partSwatches'); if(!wrap) return;
+  const nm=$('partColorName'); if(nm) nm.textContent=PART_COLOR_IDS[activeCat]||'当前部位';
+  const list=(activeCat==='clothes'||activeCat==='accessory')?OUTFITS:COLORS;
+  const cur=partColor(activeCat);
+  const lab=$('partColorLabel'); if(lab){ const hit=list.find(x=>String(x[0]).toLowerCase()===String(cur).toLowerCase()); lab.textContent=hit?hit[1]:'自定义'; }
+  const inp=$('partColorInput'); if(inp) inp.value=cur;
+  wrap.innerHTML=partSwatchesHtml(activeCat);
+  bindPartSwatches(wrap);
+}
 /* ---------- 右侧控件 ---------- */
-$('customColor').oninput=e=>{
-  pushHistory(); state.color=e.target.value; renderSwatches(); renderPet(); saveDraft();
+$('partColorInput').oninput=e=>{
+  state.partColors=Object.assign({}, state.partColors||{});
+  state.partColors[activeCat]=e.target.value;
+  renderPartSwatches(); renderPet();
 };
-$('customOutfit').oninput=e=>{
-  pushHistory(); state.outfitColor=e.target.value; renderSwatches(); renderPet(); saveDraft();
-};
+$('partColorInput').onchange=()=>{ pushHistory(); saveDraft(); };
 $('scale').oninput=e=>{
   state.scale=+e.target.value; $('scaleLabel').textContent=state.scale+'%'; renderPet();
 };
@@ -1285,10 +1431,21 @@ $('reset').onclick=()=>{
 /* ---------- 自定义绘制 ---------- */
 const DRAW_NAMES={body:'身体',ears:'耳朵',eyes:'眼睛',mouth:'嘴巴',clothes:'服装',accessory:'配饰',tail:'尾巴'};
 let drawCat=null, drawPaths=[], drawPts=[], drawDown=false;
-function drawFill(cat){ if(cat==='eyes') return '#3a3d45'; if(cat==='mouth') return '#b96b74'; if(cat==='clothes'||cat==='accessory') return state.outfitColor; return state.color; }
+function drawFill(cat){ return partColor(cat); }
 function drawStroke(){ return 'rgba(90,70,80,.85)'; }
 function drawSw(){ return state.style==='playful'?2.4:state.style==='classic'?1.7:2; }
 function polyPath(pts){ let d='M'+n1(pts[0][0])+' '+n1(pts[0][1]); for(let i=1;i<pts.length;i++) d+=' L'+n1(pts[i][0])+' '+n1(pts[i][1]); return d; }
+function renderDrawColors(){
+  const w=$('drawColors'); if(!w||!drawCat) return;
+  w.innerHTML='<div class="swatches">'+partSwatchesHtml(drawCat)+'</div><input type="color" id="drawColorInput" value="'+partColor(drawCat)+'" aria-label="自定义颜色">';
+  bindPartSwatches(w, function(){ $('drawRef').innerHTML=petSVG(state,'drawref',300); renderDraw(); });
+  const di=$('drawColorInput');
+  if(di) di.oninput=function(){
+    state.partColors=Object.assign({}, state.partColors||{});
+    state.partColors[drawCat]=di.value;
+    $('drawRef').innerHTML=petSVG(state,'drawref',300); renderDraw(); renderPartSwatches(); renderPet(); saveDraft();
+  };
+}
 function renderDraw(){
   const svg=$('drawSvg'); if(!svg) return;
   const fill=drawFill(drawCat), st=drawStroke(), sw=drawSw();
@@ -1303,6 +1460,7 @@ function openDraw(cat){
   drawPaths=(state.custom&&state.custom[cat])?state.custom[cat].slice():[];
   $('drawTitle').textContent='自定义绘制 · '+(DRAW_NAMES[cat]||cat);
   $('drawRef').innerHTML=petSVG(state,'drawref',300);
+  renderDrawColors();
   renderDraw();
   $('drawModal').classList.add('show');
 }
@@ -1351,6 +1509,7 @@ if(['home','creator','gallery'].includes(initialPage)) go(initialPage,{silent:tr
   <div class="modal draw-modal" role="dialog" aria-modal="true" aria-label="自定义绘制">
     <h3 id="drawTitle">自定义绘制</h3>
     <p class="hint">在参考图上画出形状即可。线条粗细和配色会自动套用当前角色风格。</p>
+    <div class="draw-colors" id="drawColors"></div>
     <div class="draw-wrap">
       <div class="draw-ref" id="drawRef"></div>
       <svg class="draw-svg" id="drawSvg" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg"></svg>
