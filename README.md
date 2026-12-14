@@ -184,3 +184,19 @@ csc /target:winexe /codepage:65001 /win32icon:mochi.ico ^
 - 网页部分：单文件、零依赖，支持 Chrome、Edge、Safari、Firefox 近期版本；移动端窄屏已适配。
 - 桌面精灵：Windows 10 / 11（使用系统自带的 .NET Framework 4.x），不依赖浏览器。
 - 角色数据保存在浏览器 localStorage；桌面精灵的数据在 `%APPDATA%\MochiDesk\`。
+
+
+## 本地桥探测优化（新）
+
+网页原先按顺序逐个 ping 47821–47830，每个超时 700ms，精灵不在时会卡 7 秒。现在改为 `Promise.all` 并行探测（400ms 超时）、记住上次成功的端口（localStorage）、轮询间隔 900ms、页面加载 200ms 后就探测，并监听 `visibilitychange`。实测有精灵时约 10ms 找到。
+
+
+## 作品库修复（新）
+
+重绘版页面之前只有 `savePet()` 写 localStorage，缺少 `renderGallery()`，导致「我的作品」页空白。现已补上：卡片预览（用 petSVG 渲染）、编辑、放到桌面、导出 JSON、删除、导入 JSON，以及空状态提示。
+
+
+## 部位独立配色（新）
+
+设置面板顶部只保留一个颜色区块（原「身体颜色/服饰颜色」的位置）：标题随左侧选中的部位变化，含该部位的色块、底部原生取色器（自定义任意颜色）和「↺ 跟随默认」；绘制画板里也带同一行色板 + 取色器。
+颜色存在 `state.partColors`（只为覆盖的部位存键），`buildPetInner` 会为被覆盖的部位生成独立渐变（`-fur-ears/-fur-tail/-iris-eyes/-outfit-clothes/-outfit-acc/-accent-acc/-gold-acc`），未覆盖时渲染与之前完全一致。
