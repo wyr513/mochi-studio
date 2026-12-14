@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mochi Studio — Create your little companion</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#20242c;--muted:#858b98;--line:#e9ebef;--accent:#5367e8;--accent-soft:#eef0ff;--warm:#ef8fa6;--shadow:0 12px 36px rgba(28,35,55,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px;letter-spacing:-.5px}.brandmark{width:34px;height:34px;border-radius:11px;background:#20242c;color:#fff;display:grid;place-items:center;font-size:17px}
+.nav{display:flex;gap:8px}.nav button{border:0;background:transparent;padding:10px 14px;border-radius:9px;color:#666d79}.nav button.active{background:#f0f1f4;color:#20242c;font-weight:650}
+.top-actions{display:flex;align-items:center;gap:10px}.status{font-size:12px;color:#858b98}.btn{border:1px solid var(--line);background:#fff;color:#303642;padding:10px 15px;border-radius:9px;font-weight:600}.btn:hover{background:#f8f9fb}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.primary:hover{background:#4356d4}
+main{max-width:1240px;margin:0 auto;padding:42px 28px 70px}.page{display:none;scroll-margin-top:90px}.page.active{display:block}.eyebrow{text-transform:uppercase;letter-spacing:1.7px;font-size:11px;color:var(--accent);font-weight:750}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center;padding:38px 0 65px}.hero h1{font-size:clamp(40px,5.5vw,66px);letter-spacing:-3px;line-height:1.06;margin:15px 0 20px}.hero p{color:#737b89;font-size:16px;max-width:490px;line-height:1.8}.hero-actions{display:flex;gap:12px;margin-top:28px}.hero-art{min-height:350px;background:linear-gradient(145deg,#edf0ff,#f8f9fc);border:1px solid #e9ecf6;border-radius:26px;display:grid;place-items:center;position:relative;overflow:hidden}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #dfe4f7;border-radius:50%;width:270px;height:270px}.hero-art:after{width:340px;height:340px}.hero-note{position:absolute;bottom:22px;right:24px;background:#fff;padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;color:#6d7482;z-index:2}
+.hero-pet{position:relative;z-index:1;display:grid;place-items:center;width:100%}.hero-pet svg{width:min(70%,246px);height:auto;filter:drop-shadow(0 16px 14px rgba(40,46,64,.09));animation:heroFloat 6.4s ease-in-out infinite}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:12px 0 18px}.section-head h2{margin:0;font-size:22px;letter-spacing:-.7px}.section-head p{margin:4px 0 0;color:var(--muted)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px}.feature .ico{width:38px;height:38px;border-radius:11px;background:#f0f2ff;color:var(--accent);display:grid;place-items:center;font-size:18px}.feature h3{margin:13px 0 5px;font-size:15px}.feature p{margin:0;color:var(--muted);font-size:13px}
+.creator-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.creator-head h1{font-size:27px;letter-spacing:-1px;margin:0}.creator-head p{margin:4px 0 0;color:var(--muted)}
+.editor{display:grid;grid-template-columns:238px minmax(320px,1fr) 262px;gap:16px;align-items:stretch}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px rgba(20,30,50,.025)}.panel-title{padding:17px 18px 12px;font-weight:700;border-bottom:1px solid #f0f1f4}.left-panel{padding-bottom:15px;display:flex;flex-direction:column}.category-list{padding:12px;display:grid;gap:4px}.category{display:flex;align-items:center;gap:11px;padding:9px 12px;border:0;background:transparent;border-radius:9px;text-align:left;color:#606875;transition:background .15s,color .15s}.category .cat-ico{width:25px;text-align:center;font-size:16px}.category:hover{background:#f7f8fb}.category.active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.asset-area{padding:14px 16px;border-top:1px solid #f0f1f4;margin-top:auto}.asset-area h4{margin:0 0 10px;font-size:12px;color:#858b98;font-weight:650}.assets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.asset{border:1px solid var(--line);border-radius:9px;background:#fff;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:8px 2px 5px;transition:border-color .15s,background .15s,transform .15s}.asset .glyph{font-size:19px;line-height:1;color:#4a5262;letter-spacing:-1px}.asset small{font-size:9px;color:#8b919d;line-height:1}.asset:hover{background:#f9fafd;transform:translateY(-1px)}.asset.selected{border-color:var(--accent);background:#f7f8ff;box-shadow:inset 0 0 0 1px var(--accent)}.asset.selected .glyph{color:var(--accent)}
+.stage{padding:18px;display:flex;flex-direction:column;min-height:640px}.stage-top{display:flex;justify-content:space-between;align-items:center;color:#7d8490;font-size:12px}.stage-tools{display:flex;align-items:center;gap:10px}.sound-btn{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:26px;display:grid;place-items:center;font-size:12px;color:#6d7482;padding:0}.sound-btn.off{color:#c3c7cf}
+.stage-bg{position:relative;flex:1;min-height:420px;margin:14px 0 12px;background-color:#f7f8fa;background-image:linear-gradient(45deg,#eef0f3 25%,transparent 25%),linear-gradient(-45deg,#eef0f3 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eef0f3 75%),linear-gradient(-45deg,transparent 75%,#eef0f3 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0;border-radius:12px;display:grid;place-items:center;overflow:hidden;touch-action:none}
+.pet-svg{width:min(80%,330px);height:auto;max-height:400px;display:block;overflow:visible;filter:drop-shadow(0 14px 12px rgba(35,40,55,.07))}#petSvg{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;position:relative;z-index:2}#petSvg:active{cursor:grabbing}
+.speech{position:absolute;left:50%;top:12px;transform:translate(-50%,-6px);background:#fff;border:1px solid #e9ebef;border-radius:12px;padding:7px 13px;font-size:12px;font-weight:650;color:#3c4350;box-shadow:0 8px 20px rgba(28,35,55,.09);opacity:0;transition:opacity .2s ease,transform .2s ease;pointer-events:none;white-space:nowrap;max-width:88%;z-index:4}
+.speech.show{opacity:1;transform:translate(-50%,0)}.speech:after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;background:#fff;border-right:1px solid #e9ebef;border-bottom:1px solid #e9ebef;transform:translateX(-50%) rotate(45deg)}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}.fx-item{position:absolute;transform:translate(-50%,-50%);will-change:transform,opacity}
+.fx-up{animation-name:fxUp;animation-timing-function:cubic-bezier(.2,.7,.3,1);animation-fill-mode:forwards}
+.fx-drop{animation-name:fxDrop;animation-timing-function:cubic-bezier(.4,0,.9,.6);animation-fill-mode:forwards}
+.fx-zzz{animation-name:fxZzz;animation-timing-function:ease-out;animation-fill-mode:forwards;font-weight:800;color:#9aa3b5;font-size:15px}
+@keyframes fxUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% - 78px)) scale(1.1) rotate(var(--rot,0deg))}}
+@keyframes fxDrop{0%{opacity:0;transform:translate(-50%,-70%) scale(.7) rotate(-12deg)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,180%) scale(1) rotate(18deg)}}
+@keyframes fxZzz{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}25%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + 26px),calc(-50% - 70px)) scale(1.25) rotate(12deg)}}
+.stage-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}.name-input{border:1px solid var(--line);padding:9px 11px;border-radius:8px;width:158px;outline:none;transition:border-color .15s}.name-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(83,103,232,.1)}
+.mood-row{display:flex;align-items:center;gap:9px;margin-top:14px}.mood-chip{font-size:11px;font-weight:750;color:#4b5361;background:#f3f4f8;padding:4px 10px;border-radius:20px;white-space:nowrap;transition:background .2s}.mood-chip[data-mood="happy"]{background:#fdeef1;color:#c76a83}.mood-chip[data-mood="sleeping"]{background:#eef0f7;color:#6b7690}.bond{flex:1;height:6px;border-radius:6px;background:#eef0f5;overflow:hidden}.bond i{display:block;height:100%;width:60%;background:linear-gradient(90deg,#f6bcc8,#ef8fa6);border-radius:6px;transition:width .45s cubic-bezier(.2,.8,.3,1)}.bond-num{font-size:11px;color:#8a909c;font-variant-numeric:tabular-nums;min-width:30px;text-align:right}
+.act-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.act{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 4px;font-size:12px;font-weight:650;color:#4b5361;transition:transform .15s,background .15s,border-color .15s}.act:hover{background:#f6f7fb;border-color:#dfe3ec;transform:translateY(-1px)}.act:active{transform:translateY(0) scale(.97)}.act.on{background:var(--accent-soft);color:var(--accent);border-color:#d9ddff}
+.stage .hint{margin-top:9px;text-align:center}
+.right-panel{padding-bottom:16px}.setting{padding:15px 17px;border-bottom:1px solid #f0f1f4}.setting:last-child{border:0}.setting label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:11px}.setting label span{color:var(--muted);font-weight:500}.swatches{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:27px;height:27px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #dfe2e8;transition:transform .15s}.swatch:hover{transform:scale(1.1)}.swatch.selected{box-shadow:0 0 0 2px var(--accent)}input[type=color]{width:34px;height:30px;border:0;background:none;padding:0;cursor:pointer;margin-top:10px}.select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#434a56}.hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
+.tips{margin-top:2px}.tip-title{font-size:12px;font-weight:700;margin-bottom:8px}.tips ul{margin:0;padding-left:15px;color:var(--muted);font-size:11px;line-height:1.9}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.pet-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;transition:box-shadow .2s,transform .2s}.pet-card:hover{box-shadow:0 10px 26px rgba(30,38,58,.07);transform:translateY(-2px)}.pet-thumb{height:180px;background:#f5f6f8;border-radius:10px;display:grid;place-items:center;overflow:hidden;cursor:pointer}.pet-thumb svg{height:155px;width:auto;max-width:100%;transition:transform .2s}.pet-thumb.pop svg{animation:thumbPop .5s ease}.pet-card-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 1px;gap:6px}.pet-card strong{font-size:13px;display:block;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pet-card small{display:block;color:var(--muted);font-size:11px}.card-actions{display:flex;gap:4px}.icon-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 8px;color:#687080;transition:background .15s,color .15s}.icon-btn:hover{background:#f5f6fa;color:var(--accent)}.empty{padding:70px 20px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #dfe2e8;border-radius:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:#20242c;color:#fff;padding:11px 17px;border-radius:9px;z-index:10;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal-mask{position:fixed;inset:0;background:rgba(20,25,40,.38);display:none;place-items:center;z-index:30;padding:20px}
+.modal-mask.show{display:grid}
+.modal{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(20,28,48,.28);animation:modalIn .18s ease}
+.modal h3{margin:0 0 8px;font-size:19px;letter-spacing:-.4px}
+.modal p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.75}
+.modal ol{margin:0 0 14px;padding-left:20px;color:#4b5361;font-size:13px;line-height:2}
+.modal code{background:#f3f4f8;border-radius:5px;padding:1px 5px;font-size:12px;color:#4b5361}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.desk-state{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:#4b5361;background:#f5f6fa;border-radius:9px;padding:9px 12px;margin:2px 0 13px;transition:background .2s,color .2s}
+.desk-state .dot{width:8px;height:8px;border-radius:50%;background:#c3c8d2;flex:none;transition:background .2s,box-shadow .2s}
+.desk-state[data-state="online"]{background:#edf8f1;color:#2f7a51}
+.desk-state[data-state="online"] .dot{background:#3bb273;box-shadow:0 0 0 3px rgba(59,178,115,.18)}
+.desk-state[data-state="offline"]{background:#fdf6e9;color:#87661f}
+.desk-state[data-state="offline"] .dot{background:#d9a53c}
+.desk-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;color:#69707d;background:#f3f4f8;border-radius:20px;padding:5px 10px;cursor:pointer;transition:background .2s,color .2s;user-select:none}
+.desk-pill:hover{background:#eceef5}
+.desk-pill .dot{width:7px;height:7px;border-radius:50%;background:#c3c8d2;transition:background .2s,box-shadow .2s}
+.desk-pill[data-state="online"]{color:#2f7a51;background:#edf8f1}
+.desk-pill[data-state="online"] .dot{background:#3bb273;box-shadow:0 0 0 3px rgba(59,178,115,.18)}
+.desk-pill[data-state="installed"]{color:#87661f;background:#fdf6e9}
+.desk-pill[data-state="installed"] .dot{background:#d9a53c}
+.modal .link{border:0;background:none;padding:0;color:var(--accent);font-size:12px;font-weight:650;cursor:pointer;text-decoration:underline}
+.modal a{color:var(--accent)}
+@keyframes modalIn{from{transform:translateY(8px) scale(.98)}to{transform:none}}
+footer{border-top:1px solid var(--line);padding:24px 5vw;color:#969ca6;font-size:12px;display:flex;justify-content:space-between}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes thumbPop{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-9px) scale(1.05)}65%{transform:translateY(0) scale(.98)}}
+/* 眨眼：瞳孔收缩 + 弧线浮现 */
+.pet-svg .gaze{transform-box:fill-box;transform-origin:center}
+.pet-svg.blink .gaze{animation:gazeBlink .2s ease-in-out}
+.pet-svg.blink .eye-arc{animation:arcBlink .2s ease-in-out}
+.pet-svg.sleep .gaze{opacity:0;transform:scaleY(.05)}
+.pet-svg.sleep .eye-arc{opacity:1}
+@keyframes gazeBlink{0%,100%{transform:scaleY(1)}44%,56%{transform:scaleY(.06)}}
+@keyframes arcBlink{0%,100%{opacity:0}44%,56%{opacity:1}}
+.pet-card .pet-svg{filter:none}
+@media(max-width:1040px){.editor{grid-template-columns:210px 1fr 240px}.asset{min-height:58px}}
+@media(max-width:900px){.editor{grid-template-columns:190px 1fr}.right-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,1fr)}.right-panel .panel-title{grid-column:1/-1}.gallery-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.topbar{padding:0 12px;height:58px;gap:6px}.status{display:none}.brand{gap:8px;font-size:16px;white-space:nowrap}.nav{gap:2px}.nav button{padding:7px 8px;font-size:12.5px;white-space:nowrap}.top-actions .btn{padding:8px 10px;font-size:0;line-height:1}.top-actions .btn:after{content:"＋";font-size:15px}.desk-pill .txt{display:none}.desk-pill{padding:6px 8px}.hero{grid-template-columns:1fr;padding-top:12px;gap:25px}.hero-art{min-height:280px}.feature-grid{grid-template-columns:1fr}.editor{grid-template-columns:1fr}.left-panel{order:2}.stage{order:1;min-height:560px}.right-panel{order:3;grid-template-columns:1fr}.stage-bg{min-height:330px}.gallery-grid{grid-template-columns:1fr 1fr}main{padding:26px 15px 50px}.creator-head{align-items:flex-start;gap:12px;flex-direction:column}.act{font-size:11px;padding:8px 2px}}
+@media(prefers-reduced-motion:reduce){.hero-pet svg{animation:none}.pet-svg.blink .gaze,.pet-svg.blink .eye-arc{animation:none}.pet-thumb.pop svg{animation:none}*,*::before,*::after{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">✳</div><span>Mochi Studio</span></div>
+  <nav class="nav">
+    <button class="active" data-page="home">首页</button>
+    <button data-page="creator">开始创作</button>
+    <button data-page="gallery">我的作品</button>
+  </nav>
+  <div class="top-actions"><span class="desk-pill" id="deskPill" data-state="unknown" role="button" tabindex="0" title="桌面精灵"><span class="dot"></span><span class="txt">桌面精灵</span></span><span class="status">2D CHARACTER STUDIO</span><button class="btn primary" id="topCreate">新建角色</button></div>
+</header>
+<main>
+<section class="page active" id="home">
+  <div class="hero">
+    <div><div class="eyebrow">YOUR LITTLE WORLD</div><h1>设计一个<br>属于你的小精灵。</h1><p>从身体、五官、服饰到配饰，自由组合每一个细节。它会长大、会眨眼，也会在你点它的手心里冒出一颗小心心。</p><div class="hero-actions"><button class="btn primary" id="heroCreate">开始创作　→</button><button class="btn" id="heroGallery">浏览我的作品</button></div></div>
+    <div class="hero-art"><div class="hero-pet" id="heroPet"></div><div class="hero-note">✦ Your character, your rules</div></div>
+  </div>
+  <div class="section-head"><div><h2>从简单的组合开始</h2><p>让每一个小细节，都成为角色的一部分。</p></div></div>
+  <div class="feature-grid">
+    <div class="feature"><div class="ico">◈</div><h3>自由组合</h3><p>7 类部件自由搭配：身形、耳朵、眼睛、嘴巴、服饰、配饰与尾巴。</p></div>
+    <div class="feature"><div class="ico">◉</div><h3>活起来的角色</h3><p>它会呼吸、眨眼、跟着你的鼠标看——点击、拖动都会得到回应。</p></div>
+    <div class="feature"><div class="ico">↗</div><h3>保存与导出</h3><p>把作品保存在本地，导出 PNG 图片与角色配置文件。</p></div>
+  </div>
+</section>
+<section class="page" id="creator">
+  <div class="creator-head"><div><div class="eyebrow">CHARACTER EDITOR</div><h1>角色创作</h1><p>组合部件，创造你的专属小精灵。</p></div><div style="display:flex;gap:8px"><button class="btn" id="deskOpen">▤ 放到桌面</button><button class="btn" id="reset">重置</button><button class="btn primary" id="save">保存角色</button></div></div>
+  <div class="editor">
+    <aside class="panel left-panel"><div class="panel-title">角色部件</div><div class="category-list" id="categories"></div><div class="asset-area"><h4 id="assetTitle">选择身体</h4><div class="assets" id="assets"></div></div></aside>
+    <section class="panel stage">
+      <div class="stage-top"><span>实时预览</span><span class="stage-tools"><span>CANVAS · 2D</span><button class="sound-btn" id="soundToggle" title="开启或关闭音效" aria-label="音效开关">♪</button></span></div>
+      <div class="stage-bg" id="stageBg">
+        <svg id="petSvg" class="pet-svg" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round" aria-label="角色实时预览"></svg>
+        <div class="fx" id="fx"></div>
+        <div class="speech" id="speech"></div>
+      </div>
+      <div class="stage-bottom"><input class="name-input" id="petName" value="Mochi" maxlength="20" aria-label="角色名称"><button class="btn" id="export">↓ 导出 PNG</button></div>
+      <div class="mood-row"><span class="mood-chip" id="moodChip" data-mood="normal">心情 · 心情不错</span><div class="bond"><i id="bondFill"></i></div><span class="bond-num" id="bondNum">72%</span></div>
+      <div class="act-row"><button class="act" data-act="pet" title="抚摸（空格）">✦ 抚摸</button><button class="act" data-act="feed" title="喂食（F）">◠ 喂食</button><button class="act" data-act="play" title="玩耍（P）">✧ 玩耍</button><button class="act" data-act="sleep" id="sleepBtn" title="睡觉 / 唤醒（S）">☾ 睡觉</button></div>
+      <div class="hint">点击角色抚摸 · 按住拖动可以移动它 · 快捷键 空格 / F / P / S</div>
+    </section>
+    <aside class="panel right-panel"><div class="panel-title">外观设置</div>
+      <div class="setting"><label>身体颜色 <span id="colorLabel">奶油白</span></label><div class="swatches" id="swatches"></div><input type="color" id="customColor" value="#f2dfd2" aria-label="自定义身体颜色"></div>
+      <div class="setting"><label>服饰颜色 <span id="outfitLabel">雾霾蓝</span></label><div class="swatches" id="outfitSwatches"></div><input type="color" id="customOutfit" value="#8fa9dc" aria-label="自定义服饰颜色"></div>
+      <div class="setting"><label>角色比例 <span id="scaleLabel">100%</span></label><input type="range" id="scale" min="80" max="115" value="100" style="width:100%;accent-color:#5367e8"></div>
+      <div class="setting"><label>体型宽度 <span id="bodyWLabel">100%</span></label><input type="range" id="bodyW" min="82" max="118" value="100" style="width:100%;accent-color:#5367e8"></div>
+      <div class="setting"><label>蓬松度 <span id="fluffLabel">100%</span></label><input type="range" id="fluff" min="20" max="200" value="100" style="width:100%;accent-color:#5367e8"><div class="hint">只对「蓬松」体型生效，数值越大轮廓起伏越明显。</div></div>
+      <div class="setting"><label>耳朵大小 <span id="sizeEarsLabel">100%</span></label><input type="range" id="sizeEars" min="70" max="135" value="100" style="width:100%;accent-color:#5367e8"></div>
+      <div class="setting"><label>眼睛大小 <span id="sizeEyesLabel">100%</span></label><input type="range" id="sizeEyes" min="70" max="135" value="100" style="width:100%;accent-color:#5367e8"></div>
+      <div class="setting"><label>嘴巴大小 <span id="sizeMouthLabel">100%</span></label><input type="range" id="sizeMouth" min="70" max="135" value="100" style="width:100%;accent-color:#5367e8"></div>
+      <div class="setting"><label>尾巴大小 <span id="sizeTailLabel">100%</span></label><input type="range" id="sizeTail" min="70" max="135" value="100" style="width:100%;accent-color:#5367e8"></div>
+      <div class="setting"><label>配饰大小 <span id="sizeAccLabel">100%</span></label><input type="range" id="sizeAcc" min="70" max="135" value="100" style="width:100%;accent-color:#5367e8"></div>
+      <div class="setting"><label>服饰松紧 <span id="fitKLabel">100%</span></label><input type="range" id="fitK" min="88" max="112" value="100" style="width:100%;accent-color:#5367e8"></div>
+      <div class="setting"><label>角色风格</label><select class="select" id="style"><option value="soft">柔和简约</option><option value="playful">活泼可爱</option><option value="classic">经典基础</option></select><div class="hint" id="styleHint">线条柔和，腮红与高光都恰到好处。</div></div>
+      <div class="setting tips"><div class="tip-title">互动提示</div><ul><li>点击角色：抚摸并提升亲密值</li><li>按住拖动：把它抱到别的位置</li><li>亲密度越高，腮红越明显</li><li>快捷键：空格 / F / P / S</li></ul></div>
+    </aside>
+  </div>
+</section>
+<section class="page" id="gallery">
+  <div class="creator-head"><div><div class="eyebrow">YOUR COLLECTION</div><h1>我的作品</h1><p>保存的角色会留在当前浏览器中。</p></div><div style="display:flex;gap:8px"><button class="btn" id="importBtn">导入 JSON</button><button class="btn primary" id="galleryCreate">＋ 新建角色</button></div></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+</main>
+<footer><span>© 2026 Mochi Studio</span><span>Made for little companions.</span></footer>
+<div class="toast" id="toast"></div>
+<div class="modal-mask" id="deskModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="放到桌面">
+    <h3>把角色放到桌面</h3>
+    <div class="desk-state" id="deskState" data-state="checking"><span class="dot"></span><span id="deskStateText">正在检测桌面上的小精灵…</span></div>
+
+    <div id="deskPaneOnline" hidden>
+      <p>小精灵正在桌面上运行，点一下就能换上这个角色。</p>
+    </div>
+
+    <div id="deskPaneInstalled" hidden>
+      <p>桌面精灵已经安装，但还没在运行。</p>
+      <ol>
+        <li>点「启动并放到桌面」唤起它，或者双击开始菜单里的「Mochi 桌面精灵」</li>
+        <li>启动后这里会自动连上并换好角色</li>
+      </ol>
+      <p class="hint">没反应？<button class="link" id="deskReinstall" type="button">重新下载安装包</button></p>
+    </div>
+
+    <div id="deskPaneNew" hidden>
+      <p>第一次使用需要先安装一次桌面精灵：约 1MB、免安装、不联网，只监听本机回环地址。</p>
+      <ol>
+        <li>点「下载并安装」，浏览器会下载 <code>MochiDesk-Install.cmd</code></li>
+        <li>提示风险时选「保留」，然后双击运行它</li>
+        <li>安装完成后这里会自动连上，把你的角色换上去</li>
+      </ol>
+      <p class="hint">系统禁止运行 .cmd？可以下载 <a href="download/MochiDesk-portable.zip" download>便携版 zip</a>，解压后双击 <code>启动桌面精灵.cmd</code>。<br>已经装过？<button class="link" id="deskStartFromNew" type="button">直接启动小精灵</button></p>
+    </div>
+
+    <p class="hint" style="margin:2px 0 0">它会记住角色、大小与位置；角色只保存在你的电脑上。</p>
+    <div class="modal-foot">
+      <button class="btn" id="deskClose">关闭</button>
+      <button class="btn" id="deskDownload">只下载角色</button>
+      <button class="btn primary" id="deskExport">放到桌面</button>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+/* =========================================================
+   Mochi Studio — 角色外形 / 服饰细节 / 交互系统
+   ========================================================= */
+const CX = 150, GROUND = 300;
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+const rand = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const n1 = v => Math.round(v*10)/10;
+
+/* ---------- 颜色工具 ---------- */
+function hex2rgb(h){
+  h = String(h).replace('#','');
+  if(h.length===3) h = h.split('').map(c=>c+c).join('');
+  const n = parseInt(h,16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function rgb2hsl([r,g,b]){
+  r/=255; g/=255; b/=255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn;
+  let h=0, s=0, l=(mx+mn)/2;
+  if(d){
+    s = l>.5 ? d/(2-mx-mn) : d/(mx+mn);
+    if(mx===r) h=(g-b)/d+(g<b?6:0);
+    else if(mx===g) h=(b-r)/d+2;
+    else h=(r-g)/d+4;
+    h*=60;
+  }
+  return [h,s*100,l*100];
+}
+function hsl2hex([h,s,l]){
+  h=((h%360)+360)%360; s=clamp(s,0,100)/100; l=clamp(l,0,100)/100;
+  const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60)[r,g,b]=[c,x,0]; else if(h<120)[r,g,b]=[x,c,0];
+  else if(h<180)[r,g,b]=[0,c,x]; else if(h<240)[r,g,b]=[0,x,c];
+  else if(h<300)[r,g,b]=[x,0,c]; else [r,g,b]=[c,0,x];
+  const to=v=>Math.round((v+m)*255).toString(16).padStart(2,'0');
+  return '#'+to(r)+to(g)+to(b);
+}
+const shift = (hex,dl=0,ds=0,dh=0) => { const [h,s,l]=rgb2hsl(hex2rgb(hex)); return hsl2hex([h+dh,s+ds,l+dl]); };
+function mix(a,b,t){
+  const A=hex2rgb(a), B=hex2rgb(b);
+  return '#'+[0,1,2].map(i=>Math.round(A[i]+(B[i]-A[i])*t).toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- 曲线工具：保证轮廓圆润 ---------- */
+function smoothPath(pts,tension=1){
+  const n=pts.length;
+  let d=`M${n1(pts[0][0])} ${n1(pts[0][1])}`;
+  for(let i=0;i<n;i++){
+    const p0=pts[(i-1+n)%n], p1=pts[i], p2=pts[(i+1)%n], p3=pts[(i+2)%n];
+    const c1x=p1[0]+(p2[0]-p0[0])/6*tension, c1y=p1[1]+(p2[1]-p0[1])/6*tension;
+    const c2x=p2[0]-(p3[0]-p1[0])/6*tension, c2y=p2[1]-(p3[1]-p1[1])/6*tension;
+    d+=`C${n1(c1x)} ${n1(c1y)} ${n1(c2x)} ${n1(c2y)} ${n1(p2[0])} ${n1(p2[1])}`;
+  }
+  return d+'Z';
+}
+function blobPoints(cx,cy,rx,ry,lobes,amp){
+  const N=lobes*4, pts=[];
+  for(let i=0;i<N;i++){
+    const a=-Math.PI/2 + Math.PI*2*i/N;
+    const r=1+amp*Math.sin(a*lobes);
+    pts.push([cx+Math.cos(a)*rx*r, cy+Math.sin(a)*ry*r]);
+  }
+  return pts;
+}
+function starPath(cx,cy,r,inner){
+  let d='';
+  for(let i=0;i<10;i++){
+    const a=-Math.PI/2+i*Math.PI/5, rr=i%2?inner:r;
+    d+=(i?'L':'M')+n1(cx+Math.cos(a)*rr)+' '+n1(cy+Math.sin(a)*rr);
+  }
+  return d+'Z';
+}
+
+/* ---------- 身体与脸部比例 ---------- */
+const BODIES = {
+  round:{label:'圆润',top:83,bottom:270,halfW:78,eyeY:166,eyeDX:29,eyeS:1.08,mouthY:198,blushY:192,blushDX:43,earY:103,earSpread:48,footDX:24},
+  tall:{label:'修长',top:59,bottom:270,halfW:61,eyeY:151,eyeDX:25,eyeS:1.02,mouthY:184,blushY:180,blushDX:35,earY:78,earSpread:41,footDX:20},
+  fluffy:{label:'蓬松',top:91,bottom:274,halfW:84,eyeY:170,eyeDX:32,eyeS:1.08,mouthY:203,blushY:197,blushDX:46,earY:109,earSpread:53,footDX:26,fluff:true},
+  tiny:{label:'迷你',top:130,bottom:266,halfW:60,eyeY:184,eyeDX:23,eyeS:.94,mouthY:207,blushY:201,blushDX:34,earY:146,earSpread:35,footDX:18}
+};
+const INK = '#66545a';
+const softInk = c => mix(shift(c,-34,-12),INK,.42);
+function halfAt(b,y){
+  const cy=(b.top+b.bottom)/2, ry=(b.bottom-b.top)/2, t=(y-cy)/ry;
+  return b.halfW*Math.sqrt(Math.max(.04,1-t*t));
+}
+function bodyPath(b){
+  if(b.fluff) return smoothPath(blobPoints(CX,(b.top+b.bottom)/2,b.halfW,(b.bottom-b.top)/2,10,(b.amp||.025)));
+  const cy=(b.top+b.bottom)/2, ry=(b.bottom-b.top)/2, w=b.halfW;
+  return `M${CX} ${b.top} C${n1(CX+w*.72)} ${b.top} ${n1(CX+w)} ${n1(cy-ry*.55)} ${n1(CX+w)} ${n1(cy+ry*.04)} C${n1(CX+w*1.02)} ${n1(cy+ry*.66)} ${n1(CX+w*.62)} ${b.bottom} ${CX} ${b.bottom} C${n1(CX-w*.62)} ${b.bottom} ${n1(CX-w*1.02)} ${n1(cy+ry*.66)} ${n1(CX-w)} ${n1(cy+ry*.04)} C${n1(CX-w)} ${n1(cy-ry*.55)} ${n1(CX-w*.72)} ${b.top} ${CX} ${b.top}Z`;
+}
+
+/* ---------- 耳朵 ---------- */
+function earsMarkup(kind,b,c,sw,p){
+  if(kind==='none') return '<g id="EARS"></g>';
+  const edge=softInk(c), inner=mix(c,shift(c,18,20),.48), hi=shift(c,24,8);
+  const one=side=>{
+    const x=CX+side*b.earSpread, y=b.earY;
+    if(kind==='cat') return `<g><path d="M${x-side*27} ${y+20} Q${x-side*24} ${y-2} ${x-side*9} ${y-34} Q${x+side*1} ${y-46} ${x+side*9} ${y-34} Q${x+side*29} ${y-5} ${x+side*28} ${y+20} Q${x} ${y+29} ${x-side*27} ${y+20}Z" fill="url(#${p}-fur)" stroke="${edge}" stroke-width="${sw}"/><path d="M${x-side*15} ${y+14} Q${x-side*9} ${y-15} ${x+side*7} ${y-29} Q${x+side*19} ${y-5} ${x+side*18} ${y+15} Q${x} ${y+20} ${x-side*15} ${y+14}Z" fill="${inner}" opacity=".82"/><path d="M${x-side*7} ${y-17} Q${x+side*2} ${y-29} ${x+side*10} ${y-29}" fill="none" stroke="${hi}" stroke-width="2" opacity=".55" stroke-linecap="round"/></g>`;
+    if(kind==='bunny') return `<g transform="rotate(${side*7} ${x} ${y})"><path d="M${x-14} ${y+20} C${x-22} ${y-4} ${x-17} ${y-59} ${x} ${y-66} C${x+19} ${y-58} ${x+22} ${y-4} ${x+14} ${y+20} Q${x} ${y+29} ${x-14} ${y+20}Z" fill="url(#${p}-fur)" stroke="${edge}" stroke-width="${sw}"/><path d="M${x-6} ${y+10} Q${x-12} ${y-37} ${x} ${y-53} Q${x+12} ${y-32} ${x+6} ${y+10} Q${x} ${y+17} ${x-6} ${y+10}Z" fill="${inner}" opacity=".8"/><path d="M${x-5} ${y-25} Q${x-2} ${y-43} ${x+3} ${y-48}" fill="none" stroke="${hi}" stroke-width="2" opacity=".5" stroke-linecap="round"/></g>`;
+    if(kind==='round') return `<g><circle cx="${x}" cy="${y}" r="21" fill="url(#${p}-fur)" stroke="${edge}" stroke-width="${sw}"/><ellipse cx="${x}" cy="${y+1}" rx="11" ry="12" fill="${inner}" opacity=".76"/><path d="M${x-8} ${y-8} Q${x} ${y-15} ${x+8} ${y-8}" fill="none" stroke="${hi}" stroke-width="2" opacity=".55" stroke-linecap="round"/></g>`;
+    return `<g transform="rotate(${side*22} ${x} ${y})"><path d="M${x-15} ${y-17} Q${x-19} ${y+5} ${x-9} ${y+44} Q${x} ${y+61} ${x+11} ${y+43} Q${x+18} ${y+5} ${x+15} ${y-17} Q${x} ${y-28} ${x-15} ${y-17}Z" fill="url(#${p}-fur)" stroke="${edge}" stroke-width="${sw}"/><path d="M${x-6} ${y-10} Q${x-10} ${y+18} ${x} ${y+42} Q${x+9} ${y+17} ${x+6} ${y-10}Z" fill="${inner}" opacity=".8"/></g>`;
+  };
+  return `<g id="EARS">${one(-1)}${one(1)}</g>`;
+}
+
+/* ---------- 眼睛 ---------- */
+function eyesMarkup(kind,b,p,c){
+  const y=b.eyeY, dx=b.eyeDX, z=b.eyeS, edge=softInk(c);
+  const eye=(x,scale=1)=>{
+    const rx=10.2*scale, ry=13.5*scale;
+    return `<g class="gaze"><ellipse cx="${x}" cy="${y}" rx="${rx+1.4}" ry="${ry+1.5}" fill="${mix(c,'#ffffff',.52)}" opacity=".6"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${p}-iris)"/><path d="M${x-rx*.92} ${y-ry*.15} Q${x} ${y-ry*1.08} ${x+rx*.92} ${y-ry*.15}Z" fill="${edge}" opacity=".34"/><ellipse cx="${x+rx*.28}" cy="${y-ry*.38}" rx="${3.5*scale}" ry="${4.1*scale}" fill="#fff" opacity=".96"/><circle cx="${x-rx*.28}" cy="${y+ry*.34}" r="${1.7*scale}" fill="#fff" opacity=".62"/></g>`;
+  };
+  const lash=x=>`<path d="M${x-9*z} ${y-10*z} Q${x} ${y-15*z} ${x+9*z} ${y-10*z}" fill="none" stroke="${edge}" stroke-width="1.6" opacity=".72" stroke-linecap="round"/>`;
+  const arc=x=>`<path class="eye-arc" opacity="0" d="M${x-10} ${y} Q${x} ${y+7} ${x+10} ${y}" fill="none" stroke="${edge}" stroke-width="2.6" stroke-linecap="round"/>`;
+  const closed=(x,happy=false)=>`<path d="M${x-11} ${y+2} Q${x} ${y+(happy?-10:9)} ${x+11} ${y+2}" fill="none" stroke="${edge}" stroke-width="3.2" stroke-linecap="round"/><path d="M${x-10} ${y+2} l-4 2 M${x+10} ${y+2} l4 2" stroke="${edge}" stroke-width="1.4" opacity=".65" stroke-linecap="round"/>`;
+  const L=CX-dx,R=CX+dx;
+  if(kind==='closed'||kind==='sleepy') return closed(L)+closed(R);
+  if(kind==='happy') return closed(L,true)+closed(R,true);
+  if(kind==='wink') return closed(L,true)+eye(R,z)+lash(R)+arc(R);
+  if(kind==='dot') return eye(L,.72)+eye(R,.72)+lash(L)+lash(R)+arc(L)+arc(R);
+  if(kind==='star'){
+    const star=x=>`<g class="gaze"><circle cx="${x}" cy="${y}" r="15" fill="url(#${p}-star)"/><path d="${starPath(x,y,12,6.8)}" fill="url(#${p}-iris)" stroke="${edge}" stroke-width="1.2"/><circle cx="${x+3}" cy="${y-4}" r="3" fill="#fff" opacity=".95"/><circle cx="${x-3}" cy="${y+4}" r="1.5" fill="#fff" opacity=".65"/></g>`;
+    return star(L)+star(R)+lash(L)+lash(R);
+  }
+  return eye(L,z)+eye(R,z)+lash(L)+lash(R)+arc(L)+arc(R);
+}
+
+/* ---------- 嘴巴 ---------- */
+function mouthMarkup(kind,b,sw,openOverride,c){
+  if(openOverride) kind='open';
+  if(kind==='none') return '';
+  const y=b.mouthY, lip=mix(softInk(c),shift(c,-38,18),.42), inner=shift(c,-48,-8);
+  const nose=`<path d="M${CX-3} ${y-8} Q${CX} ${y-5} ${CX+3} ${y-8}" fill="none" stroke="${lip}" stroke-width="1.5" opacity=".68" stroke-linecap="round"/>`;
+  if(kind==='small') return nose+`<ellipse cx="${CX}" cy="${y+3}" rx="3.5" ry="4" fill="${lip}"/>`;
+  if(kind==='open') return nose+`<path d="M${CX-9} ${y} Q${CX} ${y-4} ${CX+9} ${y} Q${CX+8} ${y+17} ${CX} ${y+17} Q${CX-8} ${y+17} ${CX-9} ${y}Z" fill="${inner}" stroke="${lip}" stroke-width="1.4"/><path d="M${CX-6} ${y+10} Q${CX} ${y+15} ${CX+6} ${y+10}" fill="none" stroke="${shift(c,28,18)}" stroke-width="2.4" stroke-linecap="round"/>`;
+  if(kind==='cat') return nose+`<path d="M${CX-13} ${y} Q${CX-7} ${y+9} ${CX} ${y} Q${CX+7} ${y+9} ${CX+13} ${y}" fill="none" stroke="${lip}" stroke-width="2.6" stroke-linecap="round"/>`;
+  return nose+`<path d="M${CX-11} ${y} Q${CX} ${y+12} ${CX+11} ${y}" fill="none" stroke="${lip}" stroke-width="2.8" stroke-linecap="round"/><path d="M${CX-5} ${y+7} Q${CX} ${y+9} ${CX+5} ${y+7}" fill="none" stroke="${shift(c,24,16)}" stroke-width="1.3" opacity=".7" stroke-linecap="round"/>`;
+}
+
+/* ---------- 服饰版型 ---------- */
+let __fitK=1;
+function fitOf(b,o={}){
+  const H=b.bottom-b.top, chestY=b.bottom-H*(o.top??.27), hemY=b.bottom+(o.hem??4);
+  return {b,H,chestY,hemY,cw:Math.max(14,(halfAt(b,chestY)-2)*__fitK),hh:b.halfW*(o.flare??.94)*__fitK,neck:o.neck??9};
+}
+function neckCurve(m){
+  return `M${CX-m.cw*.48} ${m.chestY-1} Q${CX-m.cw*.28} ${m.chestY+m.neck} ${CX} ${m.chestY+m.neck} Q${CX+m.cw*.28} ${m.chestY+m.neck} ${CX+m.cw*.48} ${m.chestY-1}`;
+}
+function garmentPath(m,o={}){
+  const {cw,hh,chestY:y,hemY:h}=m, H=h-y, sh=o.sh??6, sag=o.sag??5;
+  return `M${CX-cw} ${y} Q${CX-cw*.72} ${y-sh} ${CX-cw*.46} ${y-1} Q${CX-cw*.25} ${y+m.neck} ${CX} ${y+m.neck} Q${CX+cw*.25} ${y+m.neck} ${CX+cw*.46} ${y-1} Q${CX+cw*.72} ${y-sh} ${CX+cw} ${y} C${CX+cw+4} ${y+H*.38} ${CX+hh+7} ${h-18} ${CX+hh} ${h-7} Q${CX+hh-2} ${h+3} ${CX+hh-20} ${h+5} Q${CX} ${h+sag} ${CX-hh+20} ${h+5} Q${CX-hh+2} ${h+3} ${CX-hh} ${h-7} C${CX-hh-7} ${h-18} ${CX-cw-4} ${y+H*.38} ${CX-cw} ${y}Z`;
+}
+function sleevePath(side,m,len=25){
+  const x=CX+side*m.cw*.88, y=m.chestY;
+  return `M${x} ${y-3} Q${x+side*13} ${y+2} ${x+side*15} ${y+len*.65} Q${x+side*15} ${y+len+5} ${x+side*5} ${y+len+4} Q${x-side*2} ${y+len} ${x-side*3} ${y+10}Z`;
+}
+function seams(m,oc){
+  return `<path d="${neckCurve(m)}" fill="none" stroke="${shift(oc,-30)}" stroke-width="1.5" opacity=".58"/><path d="M${CX-m.hh*.82} ${m.hemY-2} Q${CX} ${m.hemY+5} ${CX+m.hh*.82} ${m.hemY-2}" fill="none" stroke="${shift(oc,28)}" stroke-width="1.5" opacity=".68" stroke-linecap="round"/>`;
+}
+function foldLines(m,oc,n=3){
+  return Array.from({length:n},(_,i)=>{const x=CX+(i-(n-1)/2)*m.hh*.24;return `<path d="M${x} ${m.chestY+35} Q${x-4} ${m.chestY+65} ${x+((i%2)?5:-5)} ${m.hemY-8}" fill="none" stroke="${shift(oc,-28)}" stroke-width="1.3" opacity=".28" stroke-linecap="round"/>`;}).join('');
+}
+function garment(b,oc,sw,kind){
+  const configs={
+    shirt:{top:.27,hem:4,flare:.91},dress:{top:.34,hem:12,flare:1.08},hoodie:{top:.26,hem:7,flare:.98},
+    cape:{top:.27,hem:18,flare:1.13},yukata:{top:.28,hem:10,flare:1.04},sailor:{top:.27,hem:6,flare:.98}
+  };
+  const m=fitOf(b,configs[kind]||configs.shirt), edge=softInk(oc), hi=shift(oc,28,12), dark=shift(oc,-30,-8);
+  const base=`<path d="${garmentPath(m,{sag:kind==='dress'?10:5})}" fill="url(#OUTFIT)" stroke="${edge}" stroke-width="${sw}"/>`;
+  let details='';
+  if(kind==='shirt'){
+    details=`<path d="${neckCurve(m)}" fill="none" stroke="${hi}" stroke-width="3" opacity=".8"/>${[-1,1].map(side=>`<path d="${sleevePath(side,m,24)}" fill="${shift(oc,9)}" stroke="${edge}" stroke-width="1.6"/>`).join('')}<path d="M${CX} ${m.chestY+10} V${m.hemY-9}" stroke="${dark}" stroke-width="1.3" opacity=".45"/>${[0,1,2].map(i=>`<circle cx="${CX}" cy="${m.chestY+16+(m.hemY-m.chestY)*(.24+i*.24)}" r="2" fill="${hi}"/>`).join('')}`;
+  } else if(kind==='dress'){
+    details=`<path d="${neckCurve(m)}" fill="none" stroke="${hi}" stroke-width="3"/><path d="M${CX-m.cw*.7} ${m.chestY+42} Q${CX} ${m.chestY+54} ${CX+m.cw*.7} ${m.chestY+42}" fill="none" stroke="${dark}" stroke-width="1.5" opacity=".55"/><path d="M${CX-m.hh*.8} ${m.hemY-12} Q${CX} ${m.hemY+3} ${CX+m.hh*.8} ${m.hemY-12}" fill="none" stroke="${hi}" stroke-width="2"/>${foldLines(m,oc,4)}<path d="M${CX-5} ${m.chestY+24} l5 7 5 -7" fill="none" stroke="${hi}" stroke-width="1.8"/>`;
+  } else if(kind==='hoodie'){
+    details=`<path d="M${CX-m.cw*.72} ${m.chestY-2} Q${CX} ${m.chestY-35} ${CX+m.cw*.72} ${m.chestY-2} Q${CX} ${m.chestY+28} ${CX-m.cw*.72} ${m.chestY-2}Z" fill="${shift(oc,-7)}" stroke="${edge}" stroke-width="1.5"/>${[-1,1].map(side=>`<path d="M${CX+side*9} ${m.chestY+15} q${side*3} 17 ${side*2} 29" stroke="${hi}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="${CX+side*11}" cy="${m.chestY+46}" r="2" fill="${dark}"/>`).join('')}<path d="M${CX-m.cw*.42} ${m.chestY+(m.hemY-m.chestY)*.48} Q${CX} ${m.chestY+(m.hemY-m.chestY)*.40} ${CX+m.cw*.42} ${m.chestY+(m.hemY-m.chestY)*.48} L${CX+m.cw*.36} ${m.chestY+(m.hemY-m.chestY)*.78} Q${CX} ${m.chestY+(m.hemY-m.chestY)*.72} ${CX-m.cw*.36} ${m.chestY+(m.hemY-m.chestY)*.78}Z" fill="${shift(oc,-12)}" stroke="${edge}" stroke-width="1.2"/>`;
+  } else if(kind==='cape'){
+    details=`<path d="M${CX-m.cw*.95} ${m.chestY+5} Q${CX} ${m.chestY+30} ${CX+m.cw*.95} ${m.chestY+5} L${CX+m.hh*.82} ${m.hemY-5} Q${CX} ${m.hemY+12} ${CX-m.hh*.82} ${m.hemY-5}Z" fill="${shift(oc,8)}" stroke="${edge}" stroke-width="1.5"/>${foldLines(m,oc,4)}<path d="M${CX-14} ${m.chestY+19} Q${CX} ${m.chestY+28} ${CX+14} ${m.chestY+19}" fill="none" stroke="${hi}" stroke-width="2"/><circle cx="${CX}" cy="${m.chestY+28}" r="4" fill="${hi}" stroke="${edge}" stroke-width="1"/>`;
+  } else if(kind==='yukata'){
+    details=`<path d="M${CX-m.cw*.9} ${m.chestY+2} L${CX+5} ${m.chestY+48} L${CX-3} ${m.hemY+3}" fill="none" stroke="${hi}" stroke-width="4" stroke-linecap="round"/><path d="M${CX+m.cw*.9} ${m.chestY+2} L${CX-5} ${m.chestY+48}" fill="none" stroke="${dark}" stroke-width="3.5" stroke-linecap="round"/><path d="M${CX-m.hh*.88} ${m.chestY+(m.hemY-m.chestY)*.34} Q${CX} ${m.chestY+(m.hemY-m.chestY)*.42} ${CX+m.hh*.88} ${m.chestY+(m.hemY-m.chestY)*.34}" fill="none" stroke="${hi}" stroke-width="2"/><rect x="${CX-m.hh*.82}" y="${m.chestY+(m.hemY-m.chestY)*.58}" width="${m.hh*1.64}" height="12" rx="5" fill="${dark}" stroke="${edge}" stroke-width="1.2"/><path d="M${CX} ${m.chestY+(m.hemY-m.chestY)*.58} q-17 -17 -20 0 q10 11 20 0 q17 -17 20 0 q-10 11 -20 0" fill="${hi}" stroke="${edge}" stroke-width="1"/>`;
+  } else if(kind==='sailor'){
+    details=`<path d="M${CX-m.cw*.76} ${m.chestY+1} Q${CX} ${m.chestY+35} ${CX+m.cw*.76} ${m.chestY+1} L${CX+m.cw*.92} ${m.chestY+25} Q${CX} ${m.chestY+57} ${CX-m.cw*.92} ${m.chestY+25}Z" fill="${shift(oc,26)}" stroke="${edge}" stroke-width="1.5"/><path d="M${CX-m.cw*.7} ${m.chestY+9} Q${CX} ${m.chestY+37} ${CX+m.cw*.7} ${m.chestY+9} M${CX-m.cw*.76} ${m.chestY+16} Q${CX} ${m.chestY+44} ${CX+m.cw*.76} ${m.chestY+16}" fill="none" stroke="${dark}" stroke-width="1.5"/><path d="M${CX-10} ${m.chestY+42} L${CX} ${m.chestY+50} L${CX+10} ${m.chestY+42} L${CX+5} ${m.chestY+65} L${CX-5} ${m.chestY+65}Z" fill="${dark}" stroke="${edge}" stroke-width="1.2"/><circle cx="${CX}" cy="${m.chestY+52}" r="2" fill="${hi}"/>`;
+  }
+  const sleeves=(kind==='shirt'||kind==='sailor')?[-1,1].map(side=>`<path d="${sleevePath(side,m,kind==='sailor'?22:24)}" fill="${shift(oc,8)}" stroke="${edge}" stroke-width="1.5"/>`).join(''):'';
+  return {behind:'',front:base+sleeves+details+seams(m,oc)};
+}
+const CLOTHES = {
+  none:()=>({behind:'',front:''}),
+  scarf(b,oc,sw){
+    const y=b.bottom-(b.bottom-b.top)*.20-13, w=Math.min(47,b.halfW*.72), edge=softInk(oc), hi=shift(oc,28);
+    return {behind:'',front:`<path d="M${CX-w} ${y} Q${CX} ${y+24} ${CX+w} ${y} Q${CX+w-5} ${y+28} ${CX} ${y+31} Q${CX-w+5} ${y+28} ${CX-w} ${y}Z" fill="url(#OUTFIT)" stroke="${edge}" stroke-width="${sw}"/><path d="M${CX+8} ${y+20} Q${CX+25} ${y+32} ${CX+20} ${y+62} Q${CX+8} ${y+69} ${CX+4} ${y+52}Z" fill="${shift(oc,-8)}" stroke="${edge}" stroke-width="1.5"/><path d="M${CX-w+8} ${y+8} Q${CX} ${y+28} ${CX+w-8} ${y+8}" fill="none" stroke="${hi}" stroke-width="2" opacity=".7"/><path d="M${CX+10} ${y+34} q5 9 3 17" fill="none" stroke="${hi}" stroke-width="1.5"/>`};
+  },
+  shirt:(b,c,sw)=>garment(b,c,sw,'shirt'),
+  dress:(b,c,sw)=>garment(b,c,sw,'dress'),
+  hoodie:(b,c,sw)=>garment(b,c,sw,'hoodie'),
+  cape:(b,c,sw)=>garment(b,c,sw,'cape'),
+  yukata:(b,c,sw)=>garment(b,c,sw,'yukata'),
+  sailor:(b,c,sw)=>garment(b,c,sw,'sailor')
+};
+
+/* ---------- 配饰 ---------- */
+function accessoriesMarkup(kind,b,sw,c,oc,p){
+  const edge=softInk(c), gold=shift(oc,30,18), goldD=shift(oc,-20,8), pink=mix(c,'#eaa6b6',.48);
+  const x=CX+b.halfW*.48, y=b.top+15;
+  if(kind==='bow') return `<g transform="translate(${x} ${y}) rotate(12)"><path d="M-3 0 Q-34 -25 -27 6 Q-17 20 -3 6Z" fill="url(#${p}-accent)" stroke="${edge}" stroke-width="1.6"/><path d="M3 0 Q34 -25 27 6 Q17 20 3 6Z" fill="url(#${p}-accent)" stroke="${edge}" stroke-width="1.6"/><path d="M-17 -9 Q-10 -14 -5 -5 M8 -7 Q17 -14 21 -6" fill="none" stroke="#fff" stroke-width="2" opacity=".62" stroke-linecap="round"/><circle r="5.5" fill="${shift(pink,8)}" stroke="${edge}" stroke-width="1.4"/><path d="M-3 7 l-7 19 M3 7 l7 19" stroke="${pink}" stroke-width="3" stroke-linecap="round"/></g>`;
+  if(kind==='flower') return `<g transform="translate(${x} ${y+7})">${[0,72,144,216,288].map(a=>`<ellipse cy="-10" rx="6.4" ry="10" fill="url(#${p}-accent)" stroke="${edge}" stroke-width="1.2" transform="rotate(${a})"/>`).join('')}<circle r="5.5" fill="${gold}" stroke="${goldD}" stroke-width="1.2"/><circle cx="-1.5" cy="-1.7" r="1.8" fill="#fff" opacity=".7"/></g>`;
+  if(kind==='halo') return `<g><ellipse cx="${CX}" cy="${b.top-13}" rx="${b.halfW*.52}" ry="8" fill="none" stroke="${goldD}" stroke-width="8"/><ellipse cx="${CX}" cy="${b.top-15}" rx="${b.halfW*.52}" ry="8" fill="none" stroke="${gold}" stroke-width="4"/><path d="M${CX-b.halfW*.3} ${b.top-20} Q${CX} ${b.top-28} ${CX+b.halfW*.24} ${b.top-20}" fill="none" stroke="#fff" stroke-width="1.8" opacity=".8"/></g>`;
+  if(kind==='crown') return `<g><path d="M${CX-30} ${b.top+8} L${CX-28} ${b.top-19} L${CX-11} ${b.top-5} L${CX} ${b.top-29} L${CX+12} ${b.top-5} L${CX+29} ${b.top-19} L${CX+30} ${b.top+8}Z" fill="url(#${p}-gold)" stroke="${goldD}" stroke-width="1.8"/><path d="M${CX-27} ${b.top+2} Q${CX} ${b.top+10} ${CX+27} ${b.top+2}" fill="none" stroke="#fff" stroke-width="2" opacity=".65"/><circle cx="${CX}" cy="${b.top-10}" r="3.5" fill="${pink}" stroke="${goldD}" stroke-width="1"/><circle cx="${CX-20}" cy="${b.top-5}" r="2.3" fill="${pink}"/><circle cx="${CX+20}" cy="${b.top-5}" r="2.3" fill="${pink}"/></g>`;
+  if(kind==='glasses'){
+    const L=CX-b.eyeDX,R=CX+b.eyeDX,Y=b.eyeY;
+    return `<g fill="${mix(c,'#ffffff',.25)}" fill-opacity=".16" stroke="${edge}" stroke-width="2.6"><circle cx="${L}" cy="${Y}" r="16.5"/><circle cx="${R}" cy="${Y}" r="16.5"/><path d="M${L+16} ${Y-2} Q${CX} ${Y-8} ${R-16} ${Y-2} M${L-16} ${Y-3} l-10 -5 M${R+16} ${Y-3} l10 -5" fill="none"/></g><path d="M${L-8} ${Y-9} q5 -5 10 -2 M${R-8} ${Y-9} q5 -5 10 -2" fill="none" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/>`;
+  }
+  if(kind==='headphones'){
+    const w=b.halfW*.82, yy=b.eyeY;
+    return `<g><path d="M${CX-w} ${yy-8} C${CX-w} ${yy-54} ${CX+w} ${yy-54} ${CX+w} ${yy-8}" fill="none" stroke="${edge}" stroke-width="9" stroke-linecap="round"/><path d="M${CX-w} ${yy-8} C${CX-w} ${yy-48} ${CX+w} ${yy-48} ${CX+w} ${yy-8}" fill="none" stroke="${shift(oc,22)}" stroke-width="3.5" stroke-linecap="round"/><rect x="${CX-w-8}" y="${yy-12}" width="16" height="31" rx="8" fill="url(#${p}-accent)" stroke="${edge}" stroke-width="1.6"/><rect x="${CX+w-8}" y="${yy-12}" width="16" height="31" rx="8" fill="url(#${p}-accent)" stroke="${edge}" stroke-width="1.6"/><path d="M${CX-w-3} ${yy-5} v16 M${CX+w-3} ${yy-5} v16" stroke="#fff" stroke-width="2" opacity=".55"/></g>`;
+  }
+  return '';
+}
+
+/* ---------- 尾巴 ---------- */
+function tailMarkup(kind,b,c,sw,p){
+  if(kind==='none') return '';
+  const edge=softInk(c), fill=`url(#${p}-fur)`;
+  if(kind==='puff'){
+    const x=CX+b.halfW*.77,y=b.bottom-24;
+    return `<g><path d="M${CX+b.halfW*.45} ${b.bottom-32} Q${x+24} ${y-14} ${x+19} ${y+4} Q${x+4} ${y+23} ${x-12} ${y+8} Q${x-27} ${y-6} ${x-10} ${y-19} Q${x+2} ${y-28} ${x+13} ${y-14}" fill="${fill}" stroke="${edge}" stroke-width="${sw}"/><path d="M${x-10} ${y-8} Q${x-1} ${y-19} ${x+8} ${y-13}" fill="none" stroke="${shift(c,28)}" stroke-width="3" opacity=".55" stroke-linecap="round"/></g>`;
+  }
+  const x0=CX+b.halfW*.62,y0=b.bottom-28,x1=CX+b.halfW*1.35,y1=b.bottom-20,x2=CX+b.halfW*1.2,y2=b.bottom-55;
+  const d=`M${x0} ${y0} C${x0+30} ${y0-15} ${x1+5} ${y1+15} ${x2} ${y2} C${x2-4} ${y2-13} ${x2-19} ${y2-12} ${x2-22} ${y2-2} C${x2-18} ${y2+8} ${x2-5} ${y2+10} ${x2} ${y2}Z`;
+  return `<path d="${d}" fill="${fill}" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M${x0+8} ${y0-5} Q${x1-3} ${y1-9} ${x2-9} ${y2-8}" fill="none" stroke="${shift(c,30)}" stroke-width="4" opacity=".55" stroke-linecap="round"/>`;
+}
+
+/* ---------- 组装 SVG ---------- */
+const kOf=v=>clamp((v??100)/100,.7,1.35);
+const around=(x,y,k,inner)=>Math.abs(k-1)<.001?inner:`<g transform="translate(${n1(x)} ${n1(y)}) scale(${n1(k)}) translate(${n1(-x)} ${n1(-y)})">${inner}</g>`;
+function buildPetInner(s,p,opts={}){
+  const b0=BODIES[s.body]||BODIES.round;
+  const b={...b0};
+  const bw0=clamp((s.bodyW??100)/100,.82,1.18);
+  if(bw0!==1) b.halfW=b0.halfW*bw0;
+  if(b0.fluff) b.amp=.025*clamp((s.fluff??100)/100,.2,2);
+  __fitK=clamp((s.fitK??100)/100,.88,1.12);
+  const c=s.color||'#f2dfd2', oc=s.outfitColor||'#8fa9dc';
+  const sw=s.style==='playful'?2.25:s.style==='classic'?1.65:1.9, edge=softInk(c), mood=opts.mood||'normal';
+  const blush=mood==='happy'?.82:mood==='shy'?.72:mood==='sleeping'?.34:.52, chew=!!opts.chew;
+  const body=bodyPath(b), H=b.bottom-b.top, u=1;
+  const defs=`<defs>
+    <radialGradient id="${p}-fur" cx="34%" cy="22%" r="82%"><stop offset="0" stop-color="${shift(c,22,8)}"/><stop offset=".48" stop-color="${c}"/><stop offset="1" stop-color="${shift(c,-17,-5)}"/></radialGradient>
+    <radialGradient id="${p}-iris" cx="38%" cy="24%" r="78%"><stop offset="0" stop-color="${shift(c,35,12)}"/><stop offset=".22" stop-color="${shift(c,4,-5)}"/><stop offset=".68" stop-color="${shift(c,-34,-12)}"/><stop offset="1" stop-color="${softInk(c)}"/></radialGradient>
+    <radialGradient id="${p}-star"><stop offset="0" stop-color="${shift(oc,36,15)}" stop-opacity=".7"/><stop offset="1" stop-color="${oc}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${p}-outfit" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="${shift(oc,20,8)}"/><stop offset=".55" stop-color="${oc}"/><stop offset="1" stop-color="${shift(oc,-23,-8)}"/></linearGradient>
+    <linearGradient id="${p}-accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shift(c,30,10)}"/><stop offset=".55" stop-color="${pinkFor(c)}"/><stop offset="1" stop-color="${shift(c,-18,-5)}"/></linearGradient>
+    <linearGradient id="${p}-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shift(oc,38,20)}"/><stop offset=".55" stop-color="${shift(oc,12,8)}"/><stop offset="1" stop-color="${shift(oc,-20,-5)}"/></linearGradient>
+    <radialGradient id="${p}-blush"><stop offset="0" stop-color="${shift(c,-8,22)}" stop-opacity=".68"/><stop offset="1" stop-color="${shift(c,-8,22)}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${p}-shade"><stop offset="0" stop-color="${shift(c,-34)}" stop-opacity=".24"/><stop offset="1" stop-color="${shift(c,-34)}" stop-opacity="0"/></radialGradient>
+    <clipPath id="${p}-clip"><path d="${body}"/></clipPath>
+  </defs>`;
+  const clothes=s.clothes==='none'?{behind:'',front:''}:((CLOTHES[s.clothes]||CLOTHES.none)(b,oc,sw));
+  const feetY=b.bottom+7, fd=b.footDX+1;
+  const feet=`<g><ellipse cx="${CX-fd}" cy="${feetY}" rx="15" ry="8.5" fill="${shift(c,-5)}" stroke="${edge}" stroke-width="${sw}"/><ellipse cx="${CX+fd}" cy="${feetY}" rx="15" ry="8.5" fill="${shift(c,-5)}" stroke="${edge}" stroke-width="${sw}"/><path d="M${CX-fd-6} ${feetY-2} q5 3 10 0 M${CX+fd-6} ${feetY-2} q5 3 10 0" fill="none" stroke="${shift(c,-28)}" stroke-width="1.4" opacity=".48"/></g>`;
+  return `${defs}
+    <ellipse cx="${CX}" cy="${b.bottom+28}" rx="${b.halfW*.76}" ry="8" fill="${shift(c,-32)}" opacity=".10"/>
+    <g id="${p}-float">
+      <g transform="translate(${CX} ${b.bottom}) scale(${n1(clamp(s.scale||100,80,115)/100)}) translate(${-CX} ${-b.bottom})">
+      ${around(CX+b.halfW*.6,b.bottom-18,kOf(s.sizeTail),tailMarkup(s.tail||'cat',b,c,sw,p))}
+      ${around(CX,b.earY+10,kOf(s.sizeEars),earsMarkup(s.ears||'cat',b,c,sw,p))}
+      ${clothes.behind}
+      <path d="${body}" fill="url(#${p}-fur)" stroke="${edge}" stroke-width="${sw}" stroke-linejoin="round"/>
+      <g clip-path="url(#${p}-clip)">
+        <ellipse cx="${CX-b.halfW*.28}" cy="${b.top+H*.2}" rx="${b.halfW*.58}" ry="${H*.28}" fill="#fff" opacity=".20"/>
+        <ellipse cx="${CX+b.halfW*.28}" cy="${b.bottom-H*.1}" rx="${b.halfW*.68}" ry="${H*.2}" fill="url(#${p}-shade)"/>
+        <path d="${body}" fill="none" stroke="#fff" stroke-width="5" opacity=".16" transform="translate(-2 -2)"/>
+      </g>
+      <ellipse cx="${CX-b.blushDX}" cy="${b.blushY}" rx="15" ry="8" fill="url(#${p}-blush)" opacity="${blush}"/>
+      <ellipse cx="${CX+b.blushDX}" cy="${b.blushY}" rx="15" ry="8" fill="url(#${p}-blush)" opacity="${blush}"/>
+      ${around(CX,b.eyeY,kOf(s.sizeEyes),eyesMarkup(s.eyes||'round',b,p,c))}
+      ${around(CX,b.mouthY,kOf(s.sizeMouth),mouthMarkup(s.mouth||'smile',b,sw,chew,c))}
+      ${feet}
+      ${clothes.front.replaceAll('url(#OUTFIT)',`url(#${p}-outfit)`)}
+      ${around(CX,b.top+8,kOf(s.sizeAcc),accessoriesMarkup(s.accessory||'none',b,sw,c,oc,p))}
+      </g>
+    </g>`;
+}
+function pinkFor(c){return mix(shift(c,18,8),'#e9a1b2',.52);}
+function petSVG(s,prefix,size=300,opts={}){
+  return `<svg class="pet-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" stroke-linejoin="round" stroke-linecap="round" width="${size}" height="${n1(size*340/300)}" role="img" aria-label="角色预览">${buildPetInner(s,prefix,opts)}</svg>`;
+}
+
+/* ---------- 数据 ---------- */
+const CATEGORIES=[
+  {id:'body',name:'身体',icon:'◉',items:[
+    {v:'round',n:'圆润',g:'⬤'},{v:'tall',n:'修长',g:'⬭'},{v:'fluffy',n:'蓬松',g:'✿'},{v:'tiny',n:'迷你',g:'•'}]},
+  {id:'ears',name:'耳朵',icon:'⌁',items:[
+    {v:'cat',n:'猫耳',g:'∧'},{v:'bunny',n:'兔耳',g:'∩'},{v:'round',n:'圆耳',g:'◡'},{v:'floppy',n:'垂耳',g:'⌣'},{v:'none',n:'无耳',g:'–'}]},
+  {id:'eyes',name:'眼睛',icon:'◎',items:[
+    {v:'round',n:'圆眼',g:'• •'},{v:'dot',n:'豆豆眼',g:'· ·'},{v:'sleepy',n:'困倦',g:'﹏'},{v:'happy',n:'笑眼',g:'⌒⌒'},{v:'star',n:'星星',g:'✦✦'},{v:'wink',n:'眨眼',g:'⌒ •'}]},
+  {id:'mouth',name:'嘴巴',icon:'⌣',items:[
+    {v:'smile',n:'微笑',g:'⌣'},{v:'small',n:'小嘴',g:'·'},{v:'open',n:'张嘴',g:'○'},{v:'cat',n:'猫嘴',g:'ω'},{v:'none',n:'无',g:'–'}]},
+  {id:'clothes',name:'服装',icon:'◇',items:[
+    {v:'scarf',n:'围巾',g:'〰'},{v:'shirt',n:'上衣',g:'▱'},{v:'dress',n:'背带裙',g:'▽'},{v:'hoodie',n:'连帽衫',g:'⌂'},{v:'cape',n:'披风',g:'◢'},{v:'yukata',n:'和服',g:'✕'},{v:'sailor',n:'水手服',g:'⚓'},{v:'none',n:'无',g:'–'}]},
+  {id:'accessory',name:'配饰',icon:'✧',items:[
+    {v:'bow',n:'蝴蝶结',g:'❥'},{v:'flower',n:'小花',g:'✿'},{v:'halo',n:'光环',g:'◯'},{v:'crown',n:'皇冠',g:'♛'},{v:'glasses',n:'眼镜',g:'⌑'},{v:'headphones',n:'耳机',g:'♫'},{v:'none',n:'无',g:'–'}]},
+  {id:'tail',name:'尾巴',icon:'〜',items:[
+    {v:'cat',n:'猫尾',g:'〜'},{v:'puff',n:'绒球',g:'☁'},{v:'none',n:'无',g:'–'}]}
+];
+const COLORS=[['#f2dfd2','奶油白'],['#e9c4d0','樱花粉'],['#c6d5f2','雾霾蓝'],['#d5c9ee','薰衣草'],['#c7dfd2','薄荷绿'],['#d7d9df','月光灰']];
+const OUTFITS=[['#8fa9dc','雾蓝'],['#e6a3b6','樱粉'],['#9cc4a9','薄荷'],['#b8a7e0','丁香'],['#e0b98a','奶咖'],['#6f7890','石墨'],['#f4efe6','米白']];
+const DEFAULTS={body:'round',ears:'cat',eyes:'round',mouth:'smile',clothes:'scarf',accessory:'bow',tail:'cat',color:'#f2dfd2',outfitColor:'#8fa9dc',scale:100,style:'soft',bond:72,bodyW:100,fluff:100,sizeEars:100,sizeEyes:100,sizeMouth:100,sizeTail:100,sizeAcc:100,fitK:100};
+
+let state={...DEFAULTS}, activeCat='body', editingId=null, sleeping=false, chewing=false;
+let undoStack=[], histTimer=null, soundOn=true;
+try{ soundOn = localStorage.getItem('mochiSound')!=='off'; }catch{}
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 存档 ---------- */
+function getPets(){ try{ return JSON.parse(localStorage.getItem('mochiPets')||'[]'); }catch{ return []; } }
+function setPets(p){ try{ localStorage.setItem('mochiPets',JSON.stringify(p)); }catch{} }
+function saveDraft(){
+  clearTimeout(histTimer);
+  histTimer=setTimeout(()=>{
+    try{ localStorage.setItem('mochiDraft',JSON.stringify({state,name:$('petName').value})); }catch{}
+  },300);
+}
+function pushHistory(){
+  undoStack.push(JSON.stringify(state));
+  if(undoStack.length>40) undoStack.shift();
+}
+function undo(){
+  if(!undoStack.length) return;
+  state=JSON.parse(undoStack.pop());
+  sleeping=false; chewing=false; $('petSvg').classList.remove('sleep'); $('sleepBtn').classList.remove('on'); $('sleepBtn').textContent='☾ 睡觉';
+  syncControls(); renderPet(); updateMoodUI();
+  showToast('已撤销上一步');
+}
+
+/* ---------- Toast ---------- */
+let toastTimer=null;
+function showToast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ---------- 页面切换 ---------- */
+function go(page,opts={}){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  if(page==='gallery') renderGallery();
+  if(!opts.silent){ try{ history.replaceState(null,'','#'+page); }catch{} }
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+['topCreate','heroCreate','galleryCreate'].forEach(id=>$(id).onclick=()=>{ newCharacter(); go('creator'); });
+$('heroGallery').onclick=()=>go('gallery');
+
+/* ---------- 部件面板 ---------- */
+function renderCategories(){
+  $('categories').innerHTML=CATEGORIES.map(c=>`<button class="category ${activeCat===c.id?'active':''}" data-cat="${c.id}"><span class="cat-ico">${c.icon}</span>${c.name}</button>`).join('');
+  document.querySelectorAll('.category').forEach(b=>b.onclick=()=>{ activeCat=b.dataset.cat; renderCategories(); renderAssets(); });
+}
+function renderAssets(){
+  const cat=CATEGORIES.find(c=>c.id===activeCat);
+  $('assetTitle').textContent='选择'+cat.name;
+  $('assets').innerHTML=cat.items.map(({v,n,g})=>`<button class="asset ${state[cat.id]===v?'selected':''}" data-value="${v}" title="${n}"><span class="glyph">${g}</span><small>${n}</small></button>`).join('');
+  document.querySelectorAll('.asset').forEach(b=>b.onclick=()=>{
+    if(state[cat.id]===b.dataset.value) return;
+    pushHistory();
+    state[cat.id]=b.dataset.value;
+    renderAssets(); renderPet(); updateMoodUI(); saveDraft();
+    blip(520,.05,'triangle',.03);
+  });
+}
+function renderSwatches(){
+  $('swatches').innerHTML=COLORS.map(([c,n])=>`<button class="swatch ${state.color===c?'selected':''}" style="background:${c}" title="${n}" data-color="${c}" aria-label="${n}"></button>`).join('');
+  document.querySelectorAll('#swatches .swatch').forEach(b=>b.onclick=()=>{
+    pushHistory(); state.color=b.dataset.color; renderSwatches(); renderPet(); saveDraft();
+  });
+  $('colorLabel').textContent=((COLORS.find(x=>x[0]===state.color)||['','自定义'])[1]);
+  $('outfitSwatches').innerHTML=OUTFITS.map(([c,n])=>`<button class="swatch ${state.outfitColor===c?'selected':''}" style="background:${c}" title="${n}" data-color="${c}" aria-label="${n}"></button>`).join('');
+  document.querySelectorAll('#outfitSwatches .swatch').forEach(b=>b.onclick=()=>{
+    pushHistory(); state.outfitColor=b.dataset.color; renderSwatches(); renderPet(); saveDraft();
+  });
+  $('outfitLabel').textContent=((OUTFITS.find(x=>x[0]===state.outfitColor)||['','自定义'])[1]);
+}
+function syncControls(){
+  $('customColor').value=state.color;
+  $('customOutfit').value=state.outfitColor;
+  $('scale').value=state.scale;
+  $('scaleLabel').textContent=state.scale+'%';
+  PART_KEYS.forEach(id=>{ const el=$(id); if(!el) return; el.value=state[id]??100; const lb=$(id+'Label'); if(lb) lb.textContent=(state[id]??100)+'%'; });
+  $('style').value=state.style;
+  $('styleHint').textContent = state.style==='playful' ? '线条更粗，腮红更明显，动作也更活泼。'
+    : state.style==='classic' ? '最克制的线条与平涂，适合做成贴纸。'
+    : '线条柔和，腮红与高光都恰到好处。';
+  renderSwatches(); renderCategories(); renderAssets();
+}
+function newCharacter(){
+  state={...DEFAULTS};
+  editingId=null;
+  $('petName').value='Mochi';
+  sleeping=false; chewing=false;
+  $('petSvg').classList.remove('sleep');
+  $('sleepBtn').classList.remove('on');
+  syncControls(); renderPet(); updateMoodUI(); saveDraft();
+}
+
+/* ---------- 角色渲染 ---------- */
+const petSvgEl=$('petSvg');
+const refs={float:null,ears:null,gazes:[]};
+let lastMood=null;
+function moodKey(bond=state.bond){
+  if(sleeping) return 'sleeping';
+  if(bond>=80) return 'happy';
+  if(bond>=55) return 'normal';
+  if(bond>=30) return 'calm';
+  return 'shy';
+}
+const MOOD_TEXT={happy:'超开心',normal:'心情不错',calm:'安安静静',shy:'有点害羞',sleeping:'睡觉中'};
+function renderPet(){
+  const mood=moodKey();
+  lastMood=mood;
+  petSvgEl.innerHTML=buildPetInner(state,'pv',{mood,chew:chewing});
+  refs.float=petSvgEl.querySelector('#pv-float');
+  refs.ears=petSvgEl.querySelector('#EARS');
+  refs.gazes=[...petSvgEl.querySelectorAll('.gaze')];
+  applyTransforms();
+}
+function updateMoodUI(){
+  const m=moodKey();
+  const chip=$('moodChip');
+  chip.dataset.mood=m;
+  chip.textContent='心情 · '+MOOD_TEXT[m];
+  $('bondFill').style.width=state.bond+'%';
+  $('bondNum').textContent=Math.round(state.bond)+'%';
+}
+
+/* ---------- 缩放与动画 ---------- */
+const anim={t:0,gx:0,gy:0,gxT:0,gyT:0,hopY:0,hopV:0,land:0,twitch:0,dragX:0,dragT:0,lean:0};
+function applyTransforms(){
+  const b=BODIES[state.body]||BODIES.round;
+  const floatY=reduceMotion?0:Math.sin(anim.t*1.6)*2.6;
+  const inAir=anim.hopY<-0.5;
+  const stretch=inAir?Math.min(Math.abs(anim.hopV)*.00018,.05):0;
+  const sy=1+stretch-anim.land*.075;
+  const sx=1-(sy-1)*.6;
+  if(refs.float){
+    refs.float.setAttribute('transform',
+      `translate(${n1(anim.dragX)} ${n1(floatY+anim.hopY+anim.land*2)}) `+
+      `rotate(${n1(anim.lean)} ${CX} ${b.bottom}) `+
+      `translate(${CX} ${b.bottom}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-CX} ${-b.bottom})`);
+  }
+  if(refs.ears) refs.ears.setAttribute('transform',`rotate(${n1(anim.twitch*7)} ${CX} ${b.earY-12})`);
+  const gx=anim.gx*3.4, gy=anim.gy*2.6;
+  refs.gazes.forEach(g=>g.setAttribute('transform',`translate(${n1(gx)} ${n1(gy)})`));
+}
+let lastT=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
+  anim.t+=dt;
+  anim.gx+=(anim.gxT-anim.gx)*Math.min(1,dt*9);
+  anim.gy+=(anim.gyT-anim.gy)*Math.min(1,dt*9);
+  anim.hopV+=1500*dt; anim.hopY+=anim.hopV*dt;
+  if(anim.hopY>0){ anim.hopY=0; if(anim.hopV>260) anim.land=.9; anim.hopV=0; }
+  anim.land*=Math.exp(-dt*7);
+  anim.twitch*=Math.exp(-dt*2.4);
+  anim.dragX+=(anim.dragT-anim.dragX)*Math.min(1,dt*10);
+  const leanTarget=anim.dragX*.05+anim.gx*1.8;
+  anim.lean+=(leanTarget-anim.lean)*Math.min(1,dt*6);
+  applyTransforms();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- 声音 ---------- */
+let actx=null;
+function blip(freq=660,dur=.08,type='sine',vol=.05){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,actx.currentTime);
+    g.gain.linearRampToValueAtTime(vol,actx.currentTime+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+dur+.03);
+  }catch{}
+}
+function updateSoundBtn(){ $('soundToggle').classList.toggle('off',!soundOn); $('soundToggle').textContent=soundOn?'♪':'♪'; }
+$('soundToggle').onclick=()=>{
+  soundOn=!soundOn;
+  try{ localStorage.setItem('mochiSound',soundOn?'on':'off'); }catch{}
+  updateSoundBtn();
+  if(soundOn) blip(760,.06);
+};
+
+/* ---------- 特效 ---------- */
+const HEART=`<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 20.5C5 15.4 2 12 2 8.6 2 5.7 4.3 3.6 6.9 3.6c1.8 0 3.4 1 4.6 2.9C12.7 4.6 14.3 3.6 16.1 3.6c2.6 0 4.9 2.1 4.9 5 0 3.4-3 6.8-9 11.9z" fill="#ef8fa6"/></svg>`;
+const SPARK=`<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2.5l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#efc46a"/></svg>`;
+const COOKIE=`<svg viewBox="0 0 32 32" width="26" height="26"><circle cx="16" cy="16" r="13" fill="#e2b483" stroke="#c99a68" stroke-width="2"/><circle cx="11" cy="12" r="2" fill="#b98455"/><circle cx="19" cy="11" r="1.7" fill="#b98455"/><circle cx="15" cy="20" r="2.1" fill="#b98455"/><circle cx="22" cy="19" r="1.5" fill="#b98455"/></svg>`;
+function fxItem(html,cls,x,y,dur=1500){
+  const el=document.createElement('div');
+  el.className='fx-item '+cls;
+  el.style.left=x+'%'; el.style.top=y+'%';
+  el.style.setProperty('--dx',rand(-48,48)+'px');
+  el.style.setProperty('--rot',rand(-45,45)+'deg');
+  el.style.animationDuration=dur+'ms';
+  el.innerHTML=html;
+  $('fx').appendChild(el);
+  setTimeout(()=>el.remove(),dur+120);
+  return el;
+}
+function spawnHearts(n=4){ for(let i=0;i<n;i++) setTimeout(()=>fxItem(HEART,'fx-up',rand(38,62),rand(40,54)),i*70); }
+function spawnSparks(n=5){ for(let i=0;i<n;i++) setTimeout(()=>fxItem(SPARK,'fx-up',rand(34,66),rand(30,50)),i*60); }
+function spawnZzz(){
+  const el=document.createElement('div');
+  el.className='fx-item fx-zzz';
+  el.style.left=(54+rand(-4,4))+'%'; el.style.top='40%';
+  el.style.animationDuration='2200ms';
+  el.textContent='z';
+  $('fx').appendChild(el);
+  setTimeout(()=>el.remove(),2400);
+}
+
+/* ---------- 对话 ---------- */
+const LINES={
+  pet:['嘿嘿～','再摸一下嘛','好舒服…','咕噜咕噜','最喜欢你了','嗯～','痒痒的！'],
+  feed:['好吃！','还要一块！','呜哇，好甜','嚼嚼嚼…'],
+  play:['再来一次！','转圈圈～','接住啦！'],
+  sleep:['晚安…','呼…呼…'],
+  wake:['唔…醒了','早上好～'],
+  poke:['呀！','吓我一跳','在呢在呢']
+};
+let speechTimer=null;
+function say(text){
+  const el=$('speech');
+  el.textContent=text;
+  el.classList.add('show');
+  clearTimeout(speechTimer);
+  speechTimer=setTimeout(()=>el.classList.remove('show'),2100);
+}
+
+/* ---------- 互动 ---------- */
+function addBond(v){
+  state.bond=clamp(state.bond+v,0,100);
+  updateMoodUI();
+  if(moodKey()!==lastMood) renderPet();
+  saveDraft();
+}
+function doPet(){
+  if(sleeping){ wake(); return; }
+  anim.hopV=-340; anim.twitch=1;
+  addBond(5);
+  spawnHearts(Math.round(rand(3,6)));
+  say(pick(LINES.pet));
+  blip(660+rand(0,160),.07,'sine',.045);
+  if(state.bond>=100 && Math.random()<.25) setTimeout(()=>spawnSparks(4),240);
+}
+function feed(){
+  if(sleeping) wake();
+  const el=fxItem(COOKIE,'fx-drop',50,10,650);
+  setTimeout(()=>{
+    el.remove();
+    chewing=true; renderPet(); blip(420,.06,'triangle',.04);
+  },640);
+  setTimeout(()=>{
+    chewing=false; renderPet();
+    spawnHearts(4); say(pick(LINES.feed));
+    addBond(10);
+  },1450);
+}
+function play(){
+  if(sleeping) wake();
+  anim.hopV=-540; blip(880,.08,'sine',.045);
+  addBond(6); spawnSparks(5); say(pick(LINES.play));
+  renderPet();
+  setTimeout(()=>{ anim.hopV=-380; spawnHearts(2); },330);
+  setTimeout(()=>{ anim.twitch=1; },760);
+}
+let sleepTimer=null;
+function sleep(){
+  if(sleeping) return;
+  sleeping=true;
+  petSvgEl.classList.add('sleep');
+  $('sleepBtn').classList.add('on');
+  $('sleepBtn').textContent='☀ 唤醒';
+  say(pick(LINES.sleep));
+  blip(300,.22,'sine',.035);
+  renderPet();
+  clearInterval(sleepTimer);
+  sleepTimer=setInterval(()=>{
+    if(!sleeping){ clearInterval(sleepTimer); return; }
+    spawnZzz();
+    addBond(1);
+  },1500);
+}
+function wake(){
+  if(!sleeping) return;
+  sleeping=false; chewing=false;
+  clearInterval(sleepTimer);
+  petSvgEl.classList.remove('sleep');
+  $('sleepBtn').classList.remove('on');
+  $('sleepBtn').textContent='☾ 睡觉';
+  say(pick(LINES.wake));
+  blip(720,.07);
+  renderPet();
+  anim.twitch=1;
+}
+function act(name){
+  if(name==='pet') doPet();
+  else if(name==='feed') feed();
+  else if(name==='play') play();
+  else if(name==='sleep') sleeping?wake():sleep();
+}
+document.querySelectorAll('.act').forEach(b=>b.onclick=()=>act(b.dataset.act));
+
+/* ---------- 指针：视线 / 拖动 / 点击 ---------- */
+const stageBg=$('stageBg');
+function updatePointer(e){
+  if(sleeping) return;
+  const r=petSvgEl.getBoundingClientRect();
+  if(!r.width) return;
+  const nx=((e.clientX-r.left)/r.width-.5)*2;
+  const ny=((e.clientY-r.top)/r.height-.5)*2;
+  anim.gxT=clamp(nx,-1,1);
+  anim.gyT=clamp(ny*1.2,-1,1);
+}
+stageBg.addEventListener('pointermove',updatePointer);
+stageBg.addEventListener('pointerleave',()=>{ anim.gxT=0; anim.gyT=0; });
+
+const drag={active:false,startX:0,moved:false,pointerId:null};
+petSvgEl.addEventListener('pointerdown',e=>{
+  if(e.button!==0 && e.pointerType==='mouse') return;
+  drag.active=true; drag.startX=e.clientX; drag.moved=false; drag.pointerId=e.pointerId;
+  try{ petSvgEl.setPointerCapture(e.pointerId); }catch{}
+  petSvgEl.style.cursor='grabbing';
+  anim.twitch=Math.max(anim.twitch,.6);
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag.active) return;
+  const dx=e.clientX-drag.startX;
+  if(Math.abs(dx)>7) drag.moved=true;
+  if(drag.moved) anim.dragT=clamp(dx,-92,92);
+  updatePointer(e);
+});
+function endDrag(e){
+  if(!drag.active) return;
+  drag.active=false;
+  petSvgEl.style.cursor='';
+  try{ petSvgEl.releasePointerCapture(drag.pointerId); }catch{}
+  if(drag.moved){
+    anim.dragT=0;
+    if(Math.abs(anim.dragX)>70){ say('哇，放我下来～'); blip(520,.06,'triangle',.03); }
+  }else{
+    if(sleeping) wake(); else doPet();
+  }
+  drag.moved=false;
+}
+window.addEventListener('pointerup',endDrag);
+window.addEventListener('pointercancel',endDrag);
+
+/* ---------- 自动行为：眨眼 / 小动作 ---------- */
+let blinkTimer=null;
+function scheduleBlink(){
+  clearTimeout(blinkTimer);
+  blinkTimer=setTimeout(()=>{
+    if(!sleeping && !document.hidden && !reduceMotion){
+      petSvgEl.classList.add('blink');
+      setTimeout(()=>petSvgEl.classList.remove('blink'),210);
+      if(Math.random()<.18) setTimeout(()=>{
+        petSvgEl.classList.add('blink');
+        setTimeout(()=>petSvgEl.classList.remove('blink'),210);
+      },300);
+    }
+    scheduleBlink();
+  },rand(2400,5600));
+}
+let idleTimer=null;
+function scheduleIdle(){
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>{
+    if(!sleeping && !document.hidden){
+      const r=Math.random();
+      if(r<.42){ anim.twitch=1; }
+      else if(r<.72){ anim.gxT=rand(-.8,.8); anim.gyT=rand(-.4,.4); setTimeout(()=>{ anim.gxT=0; anim.gyT=0; },1500); }
+      else if(r<.9){ anim.hopV=-200; }
+      else { say(pick(['……','在想什么呢','嗯？','哼歌～'])); }
+    }
+    scheduleIdle();
+  },rand(3800,7600));
+}
+
+/* ---------- 键盘 ---------- */
+window.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='select'||tag==='textarea') return;
+  if(!$('creator').classList.contains('active')) return;
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); undo(); return; }
+  if(e.code==='Space'){ e.preventDefault(); doPet(); }
+  else if(e.key.toLowerCase()==='f') feed();
+  else if(e.key.toLowerCase()==='p') play();
+  else if(e.key.toLowerCase()==='s') sleeping?wake():sleep();
+});
+
+/* ---------- 保存 / 导出 ---------- */
+function savePet(){
+  const pet={id:editingId||('pet_'+Date.now()),name:($('petName').value.trim()||'未命名角色'),state:{...state},updated:new Date().toISOString()};
+  const pets=getPets();
+  const i=pets.findIndex(p=>p.id===pet.id);
+  if(i>=0) pets[i]=pet; else pets.unshift(pet);
+  setPets(pets);
+  editingId=pet.id;
+  showToast('角色已保存到我的作品');
+  blip(880,.09,'sine',.04);
+}
+$('save').onclick=savePet;
+function downloadBlob(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+/* ---------- SVG → 画布（用 data URL，避免 file:// 下画布被污染） ---------- */
+function svgToDataUrl(svg){
+  const bytes=new TextEncoder().encode(svg);
+  let bin='';
+  for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return 'data:image/svg+xml;base64,'+btoa(bin);
+}
+function rasterizeSvg(svg,w,h){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');
+      c.width=w; c.height=h;
+      const ctx=c.getContext('2d');
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      resolve(c);
+    };
+    img.onerror=()=>reject(new Error('render failed'));
+    img.src=svgToDataUrl(svg);
+  });
+}
+function petFrameSVG(s,p,w,h){
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" width="${w}" height="${h}" stroke-linejoin="round" stroke-linecap="round">${buildPetInner(s,p)}</svg>`;
+}
+function exportPng(){
+  const svg=petFrameSVG(state,'ex',900,1020);
+  rasterizeSvg(svg,900,1020).then(canvas=>{
+    canvas.toBlob(b=>downloadBlob(b,($('petName').value.trim()||'mochi')+'.png'),'image/png');
+    showToast('PNG 已导出');
+  }).catch(()=>showToast('导出失败，请重试'));
+}
+$('export').onclick=exportPng;
+
+/* ---------- 桌面精灵：一键安装 / 放到桌面 ---------- */
+const DESK_INSTALL_URL='download/MochiDesk-Install.cmd';
+const DESK_PORTABLE_URL='download/MochiDesk-portable.zip';
+const DESK_FRAMES=[
+  {key:'idle'},
+  {key:'blink', over:{eyes:'closed'}},
+  {key:'happy', over:{eyes:'happy', mouth:'open'}},
+  {key:'sleep', over:{eyes:'closed', mouth:'small'}},
+  {key:'eat',   over:{mouth:'open'}}
+];
+const BRIDGE_PORTS=[47821,47822,47823,47824,47825,47826,47827,47828,47829,47830];
+let bridgePort=0, deskBusy=false, deskMode='new', deskPoll=null, pendingPayload=null;
+
+function deskFlag(){ try{ return localStorage.getItem('mochiDeskInstalled')==='1'; }catch(e){ return false; } }
+function setDeskFlag(){ try{ localStorage.setItem('mochiDeskInstalled','1'); }catch(e){} }
+
+async function buildDesktopPetPayload(){
+  const W=600,H=680;
+  const sheet=document.createElement('canvas');
+  sheet.width=W*DESK_FRAMES.length; sheet.height=H;
+  const sctx=sheet.getContext('2d');
+  for(let i=0;i<DESK_FRAMES.length;i++){
+    const f=DESK_FRAMES[i];
+    const s={...state,...(f.over||{})};
+    const canvas=await rasterizeSvg(petFrameSVG(s,'d'+i,W,H),W,H);
+    sctx.drawImage(canvas,i*W,0);
+  }
+  return {
+    format:'mochi-pet', version:1,
+    name:($('petName').value.trim()||'Mochi'),
+    cellW:W, cellH:H,
+    frames:DESK_FRAMES.map(f=>f.key),
+    created:new Date().toISOString(),
+    sheet:sheet.toDataURL('image/png')
+  };
+}
+function downloadPayload(p){
+  downloadBlob(new Blob([JSON.stringify(p)],{type:'application/json'}), p.name+'.mochipet');
+}
+function downloadUrl(url,name){
+  try{
+    const a=document.createElement('a');
+    a.href=url;
+    if(name) a.download=name;
+    a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>a.remove(),1500);
+  }catch(e){}
+}
+function triggerProtocol(url){
+  try{
+    const a=document.createElement('a');
+    a.href=url;
+    a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>a.remove(),2000);
+  }catch(e){}
+}
+async function pingBridge(port,timeout){
+  timeout=timeout||700;
+  const ac=new AbortController();
+  const timer=setTimeout(()=>ac.abort(),timeout);
+  try{
+    const r=await fetch('http://127.0.0.1:'+port+'/ping',{cache:'no-store',signal:ac.signal});
+    if(!r.ok) return null;
+    const d=await r.json();
+    return (d && d.app==='mochi') ? d : null;
+  }catch(e){
+    return null;
+  }finally{
+    clearTimeout(timer);
+  }
+}
+async function findBridge(){
+  if(bridgePort){
+    const d=await pingBridge(bridgePort,500);
+    if(d) return bridgePort;
+    bridgePort=0;
+  }
+  for(const port of BRIDGE_PORTS){
+    const d=await pingBridge(port);
+    if(d){ bridgePort=port; return port; }
+  }
+  return 0;
+}
+async function postToBridge(port,payload,timeout){
+  timeout=timeout||15000;
+  const ac=new AbortController();
+  const timer=setTimeout(()=>ac.abort(),timeout);
+  try{
+    const r=await fetch('http://127.0.0.1:'+port+'/install',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload),
+      signal:ac.signal
+    });
+    return r.ok;
+  }catch(e){
+    return false;
+  }finally{
+    clearTimeout(timer);
+  }
+}
+function deskLabel(){
+  if(deskMode==='online'||deskMode==='done') return '立即放到桌面';
+  if(deskMode==='installed') return '启动并放到桌面';
+  if(deskMode==='installing') return '等待安装…';
+  return '下载并安装';
+}
+function updateDeskPill(){
+  const p=$('deskPill');
+  if(!p) return;
+  let s='unknown';
+  if(deskMode==='online'||deskMode==='done') s='online';
+  else if(deskMode==='installed'||deskMode==='installing') s='installed';
+  p.dataset.state=s;
+  const dot=p.querySelector('.dot');
+  if(s==='online'){ p.style.background='#edf8f1'; p.style.color='#2f7a51'; if(dot) dot.style.background='#3bb273'; }
+  else if(s==='installed'){ p.style.background='#fdf6e9'; p.style.color='#87661f'; if(dot) dot.style.background='#d9a53c'; }
+  else { p.style.background='#f3f4f8'; p.style.color='#69707d'; if(dot) dot.style.background='#c3c8d2'; }
+  p.title = s==='online' ? '桌面精灵已连接' : s==='installed' ? '桌面精灵已安装，未运行' : '桌面精灵未连接';
+}
+function renderDesk(mode,text){
+  deskMode=mode;
+  const info={
+    checking:['checking','正在检测桌面上的小精灵…'],
+    online:['online','已连接桌面精灵（127.0.0.1:'+(bridgePort||'')+'）'],
+    installed:['offline','桌面精灵已安装，但还没运行'],
+    new:['offline','第一次使用：先安装桌面精灵'],
+    installing:['checking','等待桌面精灵启动…'],
+    done:['online','已经放到桌面上啦']
+  }[mode]||['checking','正在检测…'];
+  const st=$('deskState');
+  if(!st) return;
+  st.dataset.state=info[0];
+  $('deskStateText').textContent=text||info[1];
+  $('deskPaneOnline').hidden=(mode!=='online'&&mode!=='done');
+  $('deskPaneInstalled').hidden=(mode!=='installed');
+  $('deskPaneNew').hidden=(mode!=='new'&&mode!=='installing');
+  const btn=$('deskExport');
+  if(btn){
+    btn.textContent=deskLabel();
+    btn.disabled=(mode==='installing'||deskBusy);
+  }
+  updateDeskPill();
+}
+async function openDeskModal(){
+  $('deskModal').classList.add('show');
+  renderDesk('checking');
+  const port=await findBridge();
+  if(!$('deskModal').classList.contains('show')) return;
+  if(port) renderDesk('online');
+  else renderDesk(deskFlag()?'installed':'new');
+}
+async function pushCurrent(){
+  if(deskBusy) return;
+  deskBusy=true;
+  const btn=$('deskExport');
+  if(btn){ btn.disabled=true; btn.textContent='正在准备角色…'; }
+  try{
+    const payload=await buildDesktopPetPayload();
+    const port=(await findBridge())||bridgePort;
+    if(port && await postToBridge(port,payload)){
+      setDeskFlag();
+      renderDesk('done');
+      showToast('已经放到桌面上啦，去看看～');
+      setTimeout(()=>{ $('deskModal').classList.remove('show'); }, 800);
+    }else{
+      renderDesk(deskFlag()?'installed':'new');
+      showToast('连接断开了，请确认小精灵在运行');
+    }
+  }catch(e){
+    showToast('导出失败，请重试');
+  }finally{
+    deskBusy=false;
+    if(btn){ btn.disabled=(deskMode==='installing'); btn.textContent=deskLabel(); }
+  }
+}
+async function startAndPush(){
+  if(deskBusy) return;
+  deskBusy=true;
+  try{
+    pendingPayload=await buildDesktopPetPayload();
+    triggerProtocol('mochi://open');
+    renderDesk('installing','正在启动桌面精灵…');
+    startDeskPoll(60000);
+  }catch(e){
+    showToast('准备失败，请重试');
+  }finally{
+    deskBusy=false;
+    const btn=$('deskExport');
+    if(btn){ btn.disabled=(deskMode==='installing'); btn.textContent=deskLabel(); }
+  }
+}
+async function installAndPush(){
+  if(deskBusy) return;
+  deskBusy=true;
+  const btn=$('deskExport');
+  if(btn){ btn.disabled=true; btn.textContent='正在准备角色…'; }
+  try{
+    pendingPayload=await buildDesktopPetPayload();
+    setDeskFlag();
+    downloadUrl(DESK_INSTALL_URL,'MochiDesk-Install.cmd');
+    renderDesk('installing','安装包已下载，请双击运行它…');
+    showToast('已下载安装包，双击运行即可');
+    startDeskPoll(180000);
+  }catch(e){
+    showToast('准备失败，请重试');
+  }finally{
+    deskBusy=false;
+    if(btn){ btn.textContent=deskLabel(); btn.disabled=(deskMode==='installing'); }
+  }
+}
+async function exportDesktopPet(){
+  if(deskBusy) return;
+  deskBusy=true;
+  const btn=$('deskDownload');
+  if(btn){ btn.disabled=true; btn.textContent='正在生成…'; }
+  try{
+    const payload=await buildDesktopPetPayload();
+    downloadPayload(payload);
+    showToast('已下载 '+payload.name+'.mochipet');
+  }catch(e){
+    showToast('导出失败，请重试');
+  }finally{
+    deskBusy=false;
+    if(btn){ btn.disabled=false; btn.textContent='只下载角色'; }
+  }
+}
+function stopDeskPoll(){
+  if(deskPoll){ clearInterval(deskPoll); deskPoll=null; }
+}
+function startDeskPoll(ms){
+  stopDeskPoll();
+  const end=Date.now()+ms;
+  let ticking=false;
+  const tick=async ()=>{
+    if(ticking) return;
+    ticking=true;
+    try{
+      if(Date.now()>end){
+        stopDeskPoll();
+        if(deskMode==='installing') renderDesk('new','还没检测到桌面精灵，可以重试或手动启动它');
+        return;
+      }
+      if(deskMode!=='installing'){ stopDeskPoll(); return; }
+      const port=await findBridge();
+      if(!port) return;
+      stopDeskPoll();
+      if(pendingPayload && await postToBridge(port,pendingPayload)){
+        pendingPayload=null;
+        setDeskFlag();
+        renderDesk('done');
+        showToast('安装完成，角色已经放到桌面');
+        setTimeout(()=>{ $('deskModal').classList.remove('show'); }, 900);
+      }else{
+        setDeskFlag();
+        renderDesk('online');
+      }
+    }finally{
+      ticking=false;
+    }
+  };
+  deskPoll=setInterval(tick,1800);
+  tick();
+}
+function deskPrimary(){
+  if(deskBusy) return;
+  if(deskMode==='online'||deskMode==='done') return pushCurrent();
+  if(deskMode==='installed') return startAndPush();
+  if(deskMode==='installing') return;
+  return installAndPush();
+}
+$('deskOpen').onclick=openDeskModal;
+$('deskPill').onclick=openDeskModal;
+$('deskPill').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openDeskModal(); } });
+$('deskClose').onclick=()=>{ stopDeskPoll(); $('deskModal').classList.remove('show'); };
+$('deskModal').addEventListener('click',e=>{ if(e.target===$('deskModal')){ stopDeskPoll(); $('deskModal').classList.remove('show'); } });
+$('deskExport').onclick=deskPrimary;
+$('deskDownload').onclick=exportDesktopPet;
+$('deskStartFromNew').onclick=()=>startAndPush();
+$('deskReinstall').onclick=()=>installAndPush();
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ stopDeskPoll(); $('deskModal').classList.remove('show'); } });
+
+setTimeout(async ()=>{
+  const port=await findBridge();
+  if(port) renderDesk('online'); else updateDeskPill();
+},1500);
+window.addEventListener('focus',async ()=>{
+  if($('deskModal').classList.contains('show')) return;
+  const port=await findBridge();
+  if(port) renderDesk('online');
+  else if(deskFlag()) renderDesk('installed');
+  else updateDeskPill();
+});
+
+/* ---------- 右侧控件 ---------- */
+$('customColor').oninput=e=>{
+  pushHistory(); state.color=e.target.value; renderSwatches(); renderPet(); saveDraft();
+};
+$('customOutfit').oninput=e=>{
+  pushHistory(); state.outfitColor=e.target.value; renderSwatches(); renderPet(); saveDraft();
+};
+$('scale').oninput=e=>{
+  state.scale=+e.target.value; $('scaleLabel').textContent=state.scale+'%'; renderPet();
+};
+$('scale').onchange=()=>{ pushHistory(); saveDraft(); };
+const PART_KEYS=['bodyW','fluff','sizeEars','sizeEyes','sizeMouth','sizeTail','sizeAcc','fitK'];
+PART_KEYS.forEach(id=>{
+  const el=$(id); if(!el) return;
+  el.oninput=e=>{ state[id]=+e.target.value; const lb=$(id+'Label'); if(lb) lb.textContent=state[id]+'%'; renderPet(); };
+  el.onchange=()=>{ pushHistory(); saveDraft(); };
+});
+$('style').onchange=e=>{ pushHistory(); state.style=e.target.value; syncControls(); renderPet(); saveDraft(); };
+$('reset').onclick=()=>{
+  pushHistory();
+  state={...DEFAULTS}; editingId=null;
+  sleeping=false; chewing=false;
+  $('petSvg').classList.remove('sleep');
+  $('sleepBtn').classList.remove('on');
+  $('sleepBtn').textContent='☾ 睡觉';
+  $('petName').value='Mochi';
+  syncControls(); renderPet(); updateMoodUI(); saveDraft();
+  showToast('已恢复默认角色');
+};
+
+/* ---------- 启动 ---------- */
+$('heroPet').innerHTML=petSVG({body:'fluffy',ears:'bunny',eyes:'star',mouth:'smile',clothes:'dress',accessory:'flower',tail:'puff',color:'#f2dfd2',outfitColor:'#e6a3b6',scale:100,style:'soft',bond:86},'hero',300);
+updateSoundBtn();
+try{
+  const draft=JSON.parse(localStorage.getItem('mochiDraft')||'null');
+  if(draft && draft.state){ state={...DEFAULTS,...draft.state}; if(draft.name) $('petName').value=draft.name; }
+}catch{}
+syncControls();
+renderPet();
+updateMoodUI();
+scheduleBlink();
+scheduleIdle();
+const initialPage=(location.hash||'').replace('#','');
+if(['home','creator','gallery'].includes(initialPage)) go(initialPage,{silent:true});
+</script>
+</body></html>
