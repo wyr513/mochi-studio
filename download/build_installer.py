@@ -23,6 +23,8 @@ files = [
     "Todo.cs",
     "Habit.cs",
     "Talk.cs",
+    "Ui.cs",
+    "Ai.cs",
     "mochi.ico",
     "pet.mochipet",
     "使用说明.txt",
