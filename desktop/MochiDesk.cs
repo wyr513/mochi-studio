@@ -343,9 +343,8 @@ namespace MochiDesk
         readonly System.Collections.Generic.HashSet<string> schedNotified = new System.Collections.Generic.HashSet<string>();
         Timer todoTimer;
 
-        System.Collections.Generic.List<MenuEntry> menuEntries;
-        PetMenuForm petMenu;
-        MenuEntry sleepEntry;
+        ContextMenuStrip menu;
+        ToolStripMenuItem sleepItem;
         NotifyIcon tray;
 
         BridgeServer bridge;
@@ -504,22 +503,23 @@ namespace MochiDesk
         // ---------- 菜单 ----------
         void BuildMenu()
         {
-            menuEntries = new System.Collections.Generic.List<MenuEntry>();
-            menuEntries.Add(new MenuEntry("抚摸", delegate { DoPet(); }));
-            menuEntries.Add(new MenuEntry("喂食", delegate { DoFeed(); }));
-            menuEntries.Add(new MenuEntry("玩耍", delegate { DoPlay(); }));
-            sleepEntry = new MenuEntry("睡觉", delegate { ToggleSleep(); });
-            menuEntries.Add(sleepEntry);
-            menuEntries.Add(MenuEntry.Separator());
-            menuEntries.Add(new MenuEntry("放大一点", delegate { ZoomBy(1.12f); }));
-            menuEntries.Add(new MenuEntry("缩小一点", delegate { ZoomBy(1f / 1.12f); }));
-            menuEntries.Add(new MenuEntry("回到右下角", delegate { ResetPosition(); }));
-            menuEntries.Add(new MenuEntry("待办清单…", delegate { OpenTodo(); }));
-            menuEntries.Add(new MenuEntry("和小精灵说话…", delegate { OpenTalk(); }));
-            menuEntries.Add(new MenuEntry("课表…", delegate { OpenSchedule(); }));
-            menuEntries.Add(new MenuEntry("导入角色…", delegate { ImportPet(); }));
-            menuEntries.Add(MenuEntry.Separator());
-            menuEntries.Add(new MenuEntry("退出", delegate { CloseApp(); }));
+            menu = new ContextMenuStrip();
+            menu.ShowImageMargin = false;
+            menu.Items.Add("抚摸", null, delegate { DoPet(); });
+            menu.Items.Add("喂食", null, delegate { DoFeed(); });
+            menu.Items.Add("玩耍", null, delegate { DoPlay(); });
+            sleepItem = new ToolStripMenuItem("睡觉", null, delegate { ToggleSleep(); });
+            menu.Items.Add(sleepItem);
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("放大一点", null, delegate { ZoomBy(1.12f); });
+            menu.Items.Add("缩小一点", null, delegate { ZoomBy(1f / 1.12f); });
+            menu.Items.Add("回到右下角", null, delegate { ResetPosition(); });
+            menu.Items.Add("待办清单…", null, delegate { OpenTodo(); });
+            menu.Items.Add("和小精灵说话…", null, delegate { OpenTalk(); });
+            menu.Items.Add("课表…", null, delegate { OpenSchedule(); });
+            menu.Items.Add("导入角色…", null, delegate { ImportPet(); });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("退出", null, delegate { CloseApp(); });
         }
 
         void BuildTray()
@@ -661,7 +661,7 @@ namespace MochiDesk
                 sleeping = true;
                 PickLine(SleepLines);
                 nextZzz = t + 0.8;
-                if (sleepEntry != null) sleepEntry.Text = "唤醒";
+                if (sleepItem != null) sleepItem.Text = "唤醒";
             }
         }
 
@@ -670,7 +670,7 @@ namespace MochiDesk
             sleeping = false;
             hopV = -220f * S;
             PickLine(WakeLines);
-            if (sleepEntry != null) sleepEntry.Text = "睡觉";
+            if (sleepItem != null) sleepItem.Text = "睡觉";
         }
 
         void SpawnHearts(int n)
@@ -764,7 +764,6 @@ namespace MochiDesk
         void UpdateTodoHover()
         {
             if (todoPanel != null) { hoverStart = DateTime.MinValue; return; }
-            if (petMenu != null) { hoverStart = DateTime.MinValue; return; }
             if (dragging) { hoverStart = DateTime.MinValue; return; }
             Point cp = PointToClient(Cursor.Position);
             if (!HitPet(cp.X, cp.Y))
@@ -1152,7 +1151,7 @@ namespace MochiDesk
             pet = p;
             try { File.WriteAllText(Path.Combine(storeDir, "pet.mochipet"), rawJson, Encoding.UTF8); } catch { }
             sleeping = false;
-            if (sleepEntry != null) sleepEntry.Text = "睡觉";
+            if (sleepItem != null) sleepItem.Text = "睡觉";
             Relayout();
             SpawnHearts(3);
             Say("换好啦，" + p.Name);
@@ -1226,13 +1225,10 @@ namespace MochiDesk
 
         void ShowMenu()
         {
-            if (sleepEntry != null) sleepEntry.Text = sleeping ? "唤醒" : "睡觉";
+            if (sleepItem != null) sleepItem.Text = sleeping ? "唤醒" : "睡觉";
             try
             {
-                if (petMenu != null) petMenu.Close();
-                petMenu = new PetMenuForm(menuEntries);
-                petMenu.FormClosed += delegate { petMenu = null; };
-                petMenu.ShowAt(Cursor.Position);
+                menu.Show(Cursor.Position);
             }
             catch { }
         }
@@ -1256,7 +1252,6 @@ namespace MochiDesk
             if (todoPanel != null) { todoPanel.Close(); todoPanel = null; }
             if (talk != null) { talk.Close(); talk = null; }
             if (schedWin != null) { schedWin.Close(); schedWin = null; }
-            if (petMenu != null) { petMenu.Close(); petMenu = null; }
             if (importTimer != null) { importTimer.Stop(); importTimer.Dispose(); }
             base.Dispose(disposing);
         }
