@@ -204,4 +204,4 @@ csc /target:winexe /codepage:65001 /win32icon:mochi.ico ^
 
 ## 课表（新）
 
-小精灵右键菜单/托盘新增「课表…」：按学校 12 节课的时间（08:00 起，20:40 结束）绘制周课表，支持周次切换、学期设置、添加/编辑/删除课程、当前时间红线、今天高亮；上课前 10 分钟和上课时刻会由小精灵提醒。导入支持 JSON/CSV/TXT/ICS（一键上传），导出支持 JSON/ICS。实现见 `desktop/Schedule.cs` 与 `desktop/ScheduleWindow.cs`。
+小精灵右键菜单/托盘新增「课表…」：按学校 12 节课的时间（08:00 起，20:40 结束）绘制周课表，支持单周/双周/所有周、周次切换、学期设置、添加/编辑/删除课程、当前时间红线、今天高亮；上课前 10 分钟和上课时刻会由小精灵提醒。导入支持 JSON/CSV/TXT/ICS（一键上传），导出支持 JSON/ICS。实现见 `desktop/Schedule.cs` 与 `desktop/ScheduleWindow.cs`。
