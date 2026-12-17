@@ -338,6 +338,9 @@ namespace MochiDesk
         TodoPanel todoPanel;
         HabitStore habitsStore;
         TalkWindow talk;
+        ScheduleStore sched;
+        ScheduleWindow schedWin;
+        readonly System.Collections.Generic.HashSet<string> schedNotified = new System.Collections.Generic.HashSet<string>();
         Timer todoTimer;
 
         ContextMenuStrip menu;
@@ -400,6 +403,7 @@ namespace MochiDesk
             todos = new TodoStore(Path.Combine(storeDir, "todos.json"));
             habitsStore = new HabitStore(Path.Combine(storeDir, "habits.json"));
             Ai.Init(storeDir);
+            sched = new ScheduleStore(Path.Combine(storeDir, "timetable.json"));
             todoTimer = new Timer();
             todoTimer.Interval = 1000;
             todoTimer.Tick += OnTodoTick;
@@ -512,6 +516,7 @@ namespace MochiDesk
             menu.Items.Add("回到右下角", null, delegate { ResetPosition(); });
             menu.Items.Add("待办清单…", null, delegate { OpenTodo(); });
             menu.Items.Add("和小精灵说话…", null, delegate { OpenTalk(); });
+            menu.Items.Add("课表…", null, delegate { OpenSchedule(); });
             menu.Items.Add("导入角色…", null, delegate { ImportPet(); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("退出", null, delegate { CloseApp(); });
@@ -540,6 +545,7 @@ namespace MochiDesk
             tm.Items.Add("显示 / 隐藏", null, delegate { Visible = !Visible; });
             tm.Items.Add("待办清单…", null, delegate { OpenTodo(); });
             tm.Items.Add("和小精灵说话…", null, delegate { OpenTalk(); });
+            tm.Items.Add("课表…", null, delegate { OpenSchedule(); });
             tm.Items.Add("导入角色…", null, delegate { ImportPet(); });
             tm.Items.Add("回到右下角", null, delegate { ResetPosition(); });
             tm.Items.Add(new ToolStripSeparator());
@@ -801,6 +807,8 @@ namespace MochiDesk
                 Habit h = habitsStore.Tick(DateTime.UtcNow);
                 if (h != null) RemindHabit(h);
             }
+
+            ScheduleTick();
         }
 
         public void OpenTalk()
@@ -813,6 +821,51 @@ namespace MochiDesk
                 talk.FormClosed += delegate { talk = null; };
             }
             talk.ShowNear(this);
+        }
+
+        public void OpenSchedule()
+        {
+            if (sched == null) return;
+            if (schedWin == null || schedWin.IsDisposed)
+            {
+                schedWin = new ScheduleWindow(sched);
+                schedWin.FormClosed += delegate { schedWin = null; };
+            }
+            schedWin.ShowNear(this);
+        }
+
+        void ScheduleTick()
+        {
+            if (sched == null) return;
+            DateTime now = DateTime.Now;
+            int week = sched.CurrentWeek(now);
+            int today = ScheduleStore.ToDay(now.DayOfWeek);
+            foreach (Course co in sched.CoursesOn(today, week))
+            {
+                DateTime st = ScheduleStore.PeriodStart(co.Start, now);
+                double mins = (st - now).TotalMinutes;
+                string day = now.ToString("yyyyMMdd");
+                string k10 = "10|" + co.Id + "|" + day;
+                string k0 = "0|" + co.Id + "|" + day;
+                if (mins <= 10 && mins > 0 && !schedNotified.Contains(k10))
+                {
+                    schedNotified.Add(k10);
+                    Say("10 分钟后上「" + co.Name + "」" + (String.IsNullOrEmpty(co.Room) ? "" : " @" + co.Room));
+                    hopV = -420f * S;
+                    SpawnSparks(6);
+                    try { SystemSounds.Asterisk.Play(); } catch { }
+                    PetData.Log("class soon: " + co.Name);
+                }
+                else if (mins <= 0 && mins > -2 && !schedNotified.Contains(k0))
+                {
+                    schedNotified.Add(k0);
+                    Say("上课啦，「" + co.Name + "」开始咯");
+                    hopV = -560f * S;
+                    SpawnSparks(10);
+                    try { SystemSounds.Exclamation.Play(); } catch { }
+                    PetData.Log("class start: " + co.Name);
+                }
+            }
         }
 
         void RemindHabit(Habit h)
@@ -1198,6 +1251,7 @@ namespace MochiDesk
             if (todoTimer != null) { todoTimer.Stop(); todoTimer.Dispose(); }
             if (todoPanel != null) { todoPanel.Close(); todoPanel = null; }
             if (talk != null) { talk.Close(); talk = null; }
+            if (schedWin != null) { schedWin.Close(); schedWin = null; }
             if (importTimer != null) { importTimer.Stop(); importTimer.Dispose(); }
             base.Dispose(disposing);
         }
