@@ -26,6 +26,7 @@ namespace MochiDesk
         public int Span { get; set; }     // 连上几节
         public int WeekFrom { get; set; }
         public int WeekTo { get; set; }
+        public int Parity { get; set; }   // 0=所有周 1=单周 2=双周
         public string Color { get; set; }
     }
 
@@ -92,6 +93,7 @@ namespace MochiDesk
                                 it.Span = c.ContainsKey("span") ? Convert.ToInt32(c["span"]) : 1;
                                 it.WeekFrom = c.ContainsKey("weekFrom") ? Convert.ToInt32(c["weekFrom"]) : 1;
                                 it.WeekTo = c.ContainsKey("weekTo") ? Convert.ToInt32(c["weekTo"]) : TotalWeeks;
+                                it.Parity = ParseParity(c.ContainsKey("parity") ? c["parity"] : null);
                                 it.Color = c.ContainsKey("color") ? Convert.ToString(c["color"]) : "";
                                 if (it.Name.Length > 0) Courses.Add(it);
                             }
@@ -122,6 +124,7 @@ namespace MochiDesk
                     d["span"] = c.Span;
                     d["weekFrom"] = c.WeekFrom;
                     d["weekTo"] = c.WeekTo;
+                    d["parity"] = c.Parity;
                     d["color"] = c.Color;
                     arr.Add(d);
                 }
@@ -157,12 +160,29 @@ namespace MochiDesk
             return FirstMonday().AddDays((week - 1) * 7);
         }
 
+        public static bool WeekMatches(Course c, int week)
+        {
+            if (week < c.WeekFrom || week > c.WeekTo) return false;
+            if (c.Parity == 1 && week % 2 == 0) return false;
+            if (c.Parity == 2 && week % 2 != 0) return false;
+            return true;
+        }
+
+        public static int ParseParity(object v)
+        {
+            if (v == null) return 0;
+            string s = Convert.ToString(v);
+            if (s == "1" || s.Contains("单")) return 1;
+            if (s == "2" || s.Contains("双")) return 2;
+            return 0;
+        }
+
         public List<Course> CoursesOn(int day, int week)
         {
             var list = new List<Course>();
             foreach (Course c in Courses)
             {
-                if (c.Day == day && week >= c.WeekFrom && week <= c.WeekTo) list.Add(c);
+                if (c.Day == day && WeekMatches(c, week)) list.Add(c);
             }
             list.Sort(delegate(Course a, Course b) { return a.Start.CompareTo(b.Start); });
             return list;
@@ -235,7 +255,7 @@ namespace MochiDesk
             var list = new List<Course>();
             foreach (Course c in Courses)
             {
-                if (week >= c.WeekFrom && week <= c.WeekTo) list.Add(c);
+                if (WeekMatches(c, week)) list.Add(c);
             }
             return list;
         }
@@ -281,6 +301,7 @@ namespace MochiDesk
                         it.Span = c.ContainsKey("span") ? Convert.ToInt32(c["span"]) : 1;
                         it.WeekFrom = c.ContainsKey("weekFrom") ? Convert.ToInt32(c["weekFrom"]) : 1;
                         it.WeekTo = c.ContainsKey("weekTo") ? Convert.ToInt32(c["weekTo"]) : TotalWeeks;
+                        it.Parity = ParseParity(c.ContainsKey("parity") ? c["parity"] : null);
                         it.Color = c.ContainsKey("color") ? Convert.ToString(c["color"]) : ColorFor(Courses.Count);
                         if (it.Name.Length > 0) { Courses.Add(it); added++; }
                     }
@@ -325,7 +346,11 @@ namespace MochiDesk
             c.Start = Math.Max(1, Math.Min(12, Int(span[0], 1)));
             c.Span = span.Length > 1 ? Math.Max(1, Int(span[1], c.Start) - c.Start + 1) : 1;
             c.Span = Math.Max(1, Math.Min(6, c.Span));
-            string[] weeks = (p.Length > 5 ? p[5] : ("1-" + TotalWeeks)).Trim().TrimEnd('周').Split('-');
+            string wcol = (p.Length > 5 ? p[5] : ("1-" + TotalWeeks)).Trim();
+            if (wcol.Contains("单")) c.Parity = 1;
+            else if (wcol.Contains("双")) c.Parity = 2;
+            wcol = wcol.Replace("单周", "").Replace("双周", "").Replace("单", "").Replace("双", "").Trim().TrimEnd('周');
+            string[] weeks = wcol.Split('-');
             c.WeekFrom = Math.Max(1, Int(weeks[0], 1));
             c.WeekTo = weeks.Length > 1 ? Math.Max(c.WeekFrom, Int(weeks[1], TotalWeeks)) : TotalWeeks;
             c.Color = ColorFor(Courses.Count);
@@ -339,6 +364,8 @@ namespace MochiDesk
             c.Teacher = "";
             c.Room = "";
             string s = line;
+            if (s.Contains("单周")) { c.Parity = 1; s = s.Replace("单周", ""); }
+            else if (s.Contains("双周")) { c.Parity = 2; s = s.Replace("双周", ""); }
             // 地点 @xxx
             int at = s.IndexOf('@');
             if (at >= 0) { c.Room = s.Substring(at + 1).Trim(); s = s.Substring(0, at); }
@@ -477,7 +504,7 @@ namespace MochiDesk
                 var d = new Dictionary<string, object>();
                 d["name"] = c.Name; d["teacher"] = c.Teacher; d["room"] = c.Room;
                 d["day"] = c.Day; d["start"] = c.Start; d["span"] = c.Span;
-                d["weekFrom"] = c.WeekFrom; d["weekTo"] = c.WeekTo; d["color"] = c.Color;
+                d["weekFrom"] = c.WeekFrom; d["weekTo"] = c.WeekTo; d["parity"] = c.Parity; d["color"] = c.Color;
                 arr.Add(d);
             }
             var root = new Dictionary<string, object>();
