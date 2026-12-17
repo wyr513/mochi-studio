@@ -200,3 +200,8 @@ csc /target:winexe /codepage:65001 /win32icon:mochi.ico ^
 
 设置面板顶部只保留一个颜色区块（原「身体颜色/服饰颜色」的位置）：标题随左侧选中的部位变化，含该部位的色块、底部原生取色器（自定义任意颜色）和「↺ 跟随默认」；绘制画板里也带同一行色板 + 取色器。
 颜色存在 `state.partColors`（只为覆盖的部位存键），`buildPetInner` 会为被覆盖的部位生成独立渐变（`-fur-ears/-fur-tail/-iris-eyes/-outfit-clothes/-outfit-acc/-accent-acc/-gold-acc`），未覆盖时渲染与之前完全一致。
+
+
+## 课表（新）
+
+小精灵右键菜单/托盘新增「课表…」：按学校 12 节课的时间（08:00 起，20:40 结束）绘制周课表，支持周次切换、学期设置、添加/编辑/删除课程、当前时间红线、今天高亮；上课前 10 分钟和上课时刻会由小精灵提醒。导入支持 JSON/CSV/TXT/ICS（一键上传），导出支持 JSON/ICS。实现见 `desktop/Schedule.cs` 与 `desktop/ScheduleWindow.cs`。
