@@ -68,17 +68,52 @@ namespace MochiDesk
 
         public static string Chat(string system, string user, out string error)
         {
+            var body = new Dictionary<string, object>();
+            body["model"] = Config.Model;
+            body["temperature"] = 0;
+            var msgs = new List<Dictionary<string, string>>();
+            msgs.Add(new Dictionary<string, string> { { "role", "system" }, { "content", system } });
+            msgs.Add(new Dictionary<string, string> { { "role", "user" }, { "content", user } });
+            body["messages"] = msgs;
+            return Send(body, out error);
+        }
+
+        public static string Vision(string system, string user, string imagePath, out string error)
+        {
             error = "";
             try
             {
+                string mime = "image/png";
+                string ext = Path.GetExtension(imagePath).ToLower();
+                if (ext == ".jpg" || ext == ".jpeg") mime = "image/jpeg";
+                else if (ext == ".gif") mime = "image/gif";
+                else if (ext == ".webp") mime = "image/webp";
+                string dataUrl = "data:" + mime + ";base64," + Convert.ToBase64String(File.ReadAllBytes(imagePath));
+
                 var body = new Dictionary<string, object>();
                 body["model"] = Config.Model;
                 body["temperature"] = 0;
-                var msgs = new List<Dictionary<string, string>>();
-                msgs.Add(new Dictionary<string, string> { { "role", "system" }, { "content", system } });
-                msgs.Add(new Dictionary<string, string> { { "role", "user" }, { "content", user } });
+                var msgs = new List<Dictionary<string, object>>();
+                msgs.Add(new Dictionary<string, object> { { "role", "system" }, { "content", system } });
+                var parts = new List<Dictionary<string, object>>();
+                parts.Add(new Dictionary<string, object> { { "type", "text" }, { "text", user } });
+                parts.Add(new Dictionary<string, object> { { "type", "image_url" }, { "image_url", new Dictionary<string, object> { { "url", dataUrl }, { "detail", "high" } } } });
+                msgs.Add(new Dictionary<string, object> { { "role", "user" }, { "content", parts } });
                 body["messages"] = msgs;
+                return Send(body, out error);
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return null;
+            }
+        }
 
+        static string Send(Dictionary<string, object> body, out string error)
+        {
+            error = "";
+            try
+            {
                 string json = ser.Serialize(body);
                 byte[] bytes = Encoding.UTF8.GetBytes(json);
 
@@ -87,8 +122,8 @@ namespace MochiDesk
                 req.ContentType = "application/json; charset=utf-8";
                 req.Accept = "application/json";
                 req.Headers["Authorization"] = "Bearer " + Config.ApiKey;
-                req.Timeout = 25000;
-                req.ReadWriteTimeout = 25000;
+                req.Timeout = 60000;
+                req.ReadWriteTimeout = 60000;
                 req.ContentLength = bytes.Length;
                 using (Stream rs = req.GetRequestStream()) rs.Write(bytes, 0, bytes.Length);
 
