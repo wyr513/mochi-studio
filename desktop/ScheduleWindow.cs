@@ -327,16 +327,63 @@ namespace MochiDesk
         {
             using (var d = new OpenFileDialog())
             {
-                d.Title = "导入课表（支持 JSON / CSV / TXT / ICS）";
-                d.Filter = "课表文件 (*.json;*.csv;*.txt;*.ics)|*.json;*.csv;*.txt;*.ics|所有文件 (*.*)|*.*";
+                d.Title = "导入课表（支持 JSON / CSV / TXT / ICS / 图片）";
+                d.Filter = "课表文件 (*.json;*.csv;*.txt;*.ics;*.png;*.jpg;*.jpeg)|*.json;*.csv;*.txt;*.ics;*.png;*.jpg;*.jpeg|图片 (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg|所有文件 (*.*)|*.*";
                 if (d.ShowDialog(this) == DialogResult.OK)
                 {
+                    string ext = Path.GetExtension(d.FileName).ToLower();
+                    if (ext == ".png" || ext == ".jpg" || ext == ".jpeg") { ImportImage(d.FileName); return; }
                     string r = store.Import(d.FileName);
                     MessageBox.Show(this, r, "导入课表", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     UpdateWeekLabel();
                     grid.Invalidate();
                 }
             }
+        }
+
+        void ImportImage(string file)
+        {
+            if (!Ai.Ready())
+            {
+                MessageBox.Show(this, "识别图片需要在对话窗口右上角「AI」里填好 DeepSeek API Key（deepseek-flash 支持识图）。配置后再导入图片即可。", "导入图片", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            Cursor = Cursors.WaitCursor;
+            string today = DateTime.Now.ToString("yyyy-MM-dd") + "（周" + "日一二三四五六".Substring((int)DateTime.Now.DayOfWeek, 1) + "）";
+            string prompt =
+                "请识别这张课表截图，只输出 JSON，不要解释、不要代码块标记。格式：\n" +
+                "{\"firstWeekMonday\":\"YYYY-MM-DD\",\"totalWeeks\":20,\"courses\":[{\"name\":\"高等数学\",\"teacher\":\"\",\"room\":\"教101\",\"day\":1,\"start\":1,\"span\":2,\"weekFrom\":1,\"weekTo\":16,\"parity\":0}]}\n" +
+                "规则：day 1=周一 … 7=周日；start=开始节次，span=连续节数；parity 0=所有周、1=单周、2=双周（图上写「非本周」「单周」「双周」时据此判断）；" +
+                "课程名、地点（如 @二教102）、老师尽量从字面提取；找不到的信息留空或给默认值（weekFrom=1，weekTo=totalWeeks，totalWeeks=20）。\n" +
+                "节次时间基准：1 08:00-08:50，2 09:00-09:50，3 10:10-11:00，4 11:10-12:00，5 13:00-13:50，6 14:00-14:50，7 15:10-16:00，8 16:10-17:00，9 17:10-18:00，10 18:40-19:30，11 19:40-20:30，12 20:40-21:30。\n" +
+                "今天是 " + today + "。如果图上有「第 N 周」和具体日期，请据此推算 firstWeekMonday（第一周的周一）。";
+
+            var th = new System.Threading.Thread(delegate()
+            {
+                string err;
+                string content = Ai.Vision("你是课表识别助手。", prompt, file, out err);
+                string result;
+                if (content == null) result = "识别失败：" + err;
+                else
+                {
+                    int a = content.IndexOf('{'), b = content.LastIndexOf('}');
+                    if (a < 0 || b <= a) result = "识别失败：模型没有返回 JSON";
+                    else result = store.ImportJson(content.Substring(a, b - a + 1));
+                }
+                try
+                {
+                    BeginInvoke((Action)delegate
+                    {
+                        Cursor = Cursors.Default;
+                        MessageBox.Show(this, result, "导入图片", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        UpdateWeekLabel();
+                        grid.Invalidate();
+                    });
+                }
+                catch { }
+            });
+            th.IsBackground = true;
+            th.Start();
         }
 
         void ExportDialog()
