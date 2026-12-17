@@ -27,7 +27,6 @@ files = [
     "Ai.cs",
     "Schedule.cs",
     "ScheduleWindow.cs",
-    "PetMenuForm.cs",
     "mochi.ico",
     "pet.mochipet",
     "使用说明.txt",
