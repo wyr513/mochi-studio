@@ -25,7 +25,7 @@ namespace MochiDesk
         int P(int v) { return (int)Math.Round(v * k); }
         int P(float v) { return (int)Math.Round(v * k); }
 
-        const int LEFT_W = 40, TOP_H = 28, CELL_W = 84, CELL_H = 34;
+        const int LEFT_W = 42, TOP_H = 30, CELL_W = 84, CELL_H = 36;
         const int DAYS = 7, PERIODS = 12;
 
         public ScheduleWindow(ScheduleStore s)
@@ -183,18 +183,19 @@ namespace MochiDesk
             }
 
             // periods
-            using (var f2 = new Font("Microsoft YaHei UI", 7f))
-            using (var tb2 = new SolidBrush(Color.FromArgb(150, 156, 168)))
+            using (var f2 = new Font("Microsoft YaHei UI", 6.5f))
+            using (var tb2 = new SolidBrush(Color.FromArgb(158, 164, 176)))
             using (var f3 = new Font("Microsoft YaHei UI", 8f, FontStyle.Bold))
-            using (var tb3 = new SolidBrush(Color.FromArgb(90, 97, 110)))
+            using (var tb3 = new SolidBrush(Color.FromArgb(78, 86, 101)))
             {
                 StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
                 for (int p = 1; p <= PERIODS; p++)
                 {
-                    var r = new Rectangle(0, P(TOP_H + (p - 1) * CELL_H), P(LEFT_W), P(CELL_H));
-                    g.DrawString(p.ToString(), f3, tb3, r, sf);
+                    int top = P(TOP_H + (p - 1) * CELL_H);
+                    g.DrawString(p.ToString(), f3, tb3, new Rectangle(0, top + P(1), P(LEFT_W), P(13)), sf);
                     var pt = ScheduleStore.Periods[p - 1];
-                    g.DrawString(pt.Start, f2, tb2, new Rectangle(0, P(TOP_H + (p - 1) * CELL_H) + P(17), P(LEFT_W), P(16)), sf);
+                    g.DrawString(pt.Start, f2, tb2, new Rectangle(0, top + P(13), P(LEFT_W), P(10)), sf);
+                    g.DrawString(pt.End, f2, tb2, new Rectangle(0, top + P(22), P(LEFT_W), P(10)), sf);
                 }
             }
 
