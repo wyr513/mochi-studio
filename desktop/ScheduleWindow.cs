@@ -450,7 +450,7 @@ namespace MochiDesk
         readonly bool isNew;
         readonly float k = 1f;
         TextBox name, teacher, room;
-        ComboBox day, start, span, wf, wt;
+        ComboBox day, start, span, wf, wt, parity;
         string chosenColor;
         int P(int v) { return (int)Math.Round(v * k); }
 
@@ -489,6 +489,13 @@ namespace MochiDesk
             span = AddCombo(214, 210, 70);
             for (int i = 1; i <= 6; i++) span.Items.Add(i + " 节");
             span.SelectedIndex = Math.Max(0, Math.Min(5, c.Span - 1));
+
+            AddLabel("周次", 214, 250);
+            parity = AddCombo(214, 270, 90);
+            parity.Items.Add("所有周");
+            parity.Items.Add("单周");
+            parity.Items.Add("双周");
+            parity.SelectedIndex = Math.Max(0, Math.Min(2, c.Parity));
 
             AddLabel("开始周", 16, 250);
             wf = AddCombo(16, 270, 90);
@@ -537,6 +544,7 @@ namespace MochiDesk
                 course.Span = span.SelectedIndex + 1;
                 course.WeekFrom = wf.SelectedIndex + 1;
                 course.WeekTo = Math.Max(course.WeekFrom, wt.SelectedIndex + 1);
+                course.Parity = parity.SelectedIndex;
                 course.Color = chosenColor;
                 if (isNew) store.Courses.Add(course);
                 store.Save();
